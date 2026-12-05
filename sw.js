@@ -1,5 +1,5 @@
 /* Кэш приложения: после первого открытия сайт работает без интернета. */
-const CACHE = 'clock-hours-v2';
+const CACHE = 'clock-hours-v3';
 
 const ASSETS = [
   './',
