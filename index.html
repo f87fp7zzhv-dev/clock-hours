@@ -386,6 +386,7 @@
   .nav:hover{background:var(--track);color:var(--text)}
   .nav:active{transform:scale(.94)}
   .nav.close{font-size:14px}
+  .nav[hidden]{display:none}
 
   .cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
   .cal-week span{
@@ -405,6 +406,7 @@
   }
 
   .day{
+    position:relative;
     min-height:clamp(36px,6.4vmin,46px);
     display:flex;
     flex-direction:column;
@@ -433,14 +435,33 @@
     color:var(--muted);
     font-variant-numeric:tabular-nums;
   }
-  .day.has{background:var(--track)}
-  .day.has .dh{color:var(--text)}
   .day:hover{border-color:var(--line)}
   .day:active{transform:scale(.95)}
   .day.weekend .dn{color:var(--muted)}
-  .day.today{box-shadow:inset 0 0 0 2px var(--text)}
-  .day.sel{box-shadow:inset 0 0 0 2px var(--on)}
   .day.out{opacity:.3;pointer-events:none}
+  .day.has{border-color:var(--line)}
+  .day.has-job{background:var(--tint)}
+  .day.sel{background:var(--track)}
+
+  /* цветная рамка даты — по месту работы */
+  .day .job-ring{
+    position:absolute;
+    inset:-1px;
+    border:3px solid var(--ring,transparent);
+    border-radius:15px;
+    pointer-events:none;
+  }
+
+  .day.today .dn{
+    min-width:22px;
+    height:22px;
+    padding:0 4px;
+    display:grid;
+    place-items:center;
+    border-radius:999px;
+    background:var(--text);
+    color:var(--bg);
+  }
 
   .cal-total{
     margin:0;
@@ -449,6 +470,175 @@
     color:var(--muted);
     font-variant-numeric:tabular-nums;
   }
+
+  /* итоги по местам работы + ссылка на настройку */
+  .cal-foot{display:flex;align-items:center;gap:8px;min-height:17px}
+  .cal-break{
+    flex:1 1 auto;
+    min-width:0;
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px 9px;
+    font-size:clamp(9px,1.35vmin,11px);
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .cal-break span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .cal-break i{
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--jc,#8e8e93);
+    flex:0 0 auto;
+  }
+  .link{
+    flex:0 0 auto;
+    padding:2px 0;
+    border:0;
+    background:none;
+    color:var(--muted);
+    font:inherit;
+    font-size:clamp(10px,1.5vmin,12px);
+    font-weight:600;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:2px;
+  }
+  .link:hover{color:var(--text)}
+
+  /* ---------- места работы ---------- */
+  .jobs-view{
+    display:none;
+    flex-direction:column;
+    gap:7px;
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .cal.view-jobs .cal-week,
+  .cal.view-jobs .cal-grid,
+  .cal.view-jobs .cal-total,
+  .cal.view-jobs .cal-foot,
+  .cal.view-jobs .cal-edit{display:none}
+  .cal.view-jobs #calPrev,
+  .cal.view-jobs #calNext{display:none}
+  .cal.view-jobs .jobs-view{display:flex}
+
+  .jobs-list{display:flex;flex-direction:column;gap:7px}
+  .job-row{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:8px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--bg);
+  }
+  .job-top{display:flex;align-items:center;gap:7px}
+  .job-dot{
+    width:12px;height:12px;
+    border-radius:50%;
+    background:var(--jc,#8e8e93);
+    box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--jc,#8e8e93);
+    flex:0 0 auto;
+  }
+  .job-name{
+    flex:1 1 auto;
+    width:0;min-width:0;
+    height:32px;
+    padding:0 8px;
+    border:1px solid transparent;
+    border-radius:9px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;
+    font-size:14px;
+    font-weight:650;
+  }
+  .job-name:hover{border-color:var(--line)}
+  .job-name:focus{outline:none;border-color:var(--muted);background:var(--card)}
+  .job-del{
+    flex:0 0 auto;
+    width:30px;height:30px;
+    display:grid;place-items:center;
+    padding:0;
+    border:0;border-radius:50%;
+    background:transparent;
+    color:var(--muted);
+    font:inherit;font-size:14px;line-height:1;
+    cursor:pointer;
+  }
+  .job-del:hover{background:var(--track);color:#e5484d}
+  .job-del:active{transform:scale(.92)}
+  .swatches{display:flex;flex-wrap:wrap;gap:7px;padding:1px 1px 1px 19px}
+  .sw{
+    width:20px;height:20px;
+    padding:0;
+    border:0;border-radius:50%;
+    background:var(--jc,#8e8e93);
+    cursor:pointer;
+    box-shadow:inset 0 0 0 0 var(--bg);
+  }
+  .sw.on{box-shadow:inset 0 0 0 3px var(--bg),0 0 0 2px var(--jc,#8e8e93)}
+  .sw:active{transform:scale(.9)}
+  .add-job{
+    width:100%;
+    height:38px;
+    border:1px dashed var(--line);
+    border-radius:12px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;font-size:13px;font-weight:600;
+    cursor:pointer;
+  }
+  .add-job:hover{border-color:var(--muted)}
+  .add-job[hidden]{display:none}
+  .jobs-hint{
+    margin:0;
+    text-align:center;
+    font-size:clamp(10px,1.4vmin,11px);
+    line-height:1.35;
+    color:var(--muted);
+  }
+  .jobs-done{width:100%;height:40px;margin-top:auto}
+
+  /* чипы мест работы в редакторе дня */
+  .edit-jobs{display:flex;flex-direction:column;gap:5px}
+  .edit-label{
+    font-size:clamp(9px,1.35vmin,10px);
+    font-weight:600;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  .jobs-bar{display:flex;flex-wrap:wrap;gap:5px}
+  .job-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    max-width:100%;
+    height:30px;
+    padding:0 11px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;
+    font-size:clamp(11px,1.7vmin,13px);
+    font-weight:600;
+    cursor:pointer;
+    transition:background-color .15s ease,border-color .15s ease;
+  }
+  .job-chip .jd{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--jc,#8e8e93);
+    flex:0 0 auto;
+  }
+  .job-chip .jn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .job-chip.on{border-color:var(--jc);background:var(--jbg)}
+  .job-chip.add{border-style:dashed;color:var(--muted)}
+  .job-chip:active{transform:scale(.97)}
 
   .cal-edit{
     display:none;
@@ -523,7 +713,9 @@
   .ghost[hidden]{display:none}
 
   /* фокус: у календаря скругление поменьше, чем у «таблеток» */
-  .day:focus-visible,.step:focus-visible,.save:focus-visible,.nav:focus-visible{
+  .day:focus-visible,.step:focus-visible,.save:focus-visible,.nav:focus-visible,
+  .job-chip:focus-visible,.sw:focus-visible,.add-job:focus-visible,.link:focus-visible,
+  .job-del:focus-visible{
     outline:2px solid var(--start);
     outline-offset:2px;
     border-radius:14px;
@@ -648,6 +840,7 @@
 <div class="sheet" id="calSheet" hidden>
   <section class="cal" role="dialog" aria-modal="true" aria-labelledby="calTitle">
     <header class="cal-head">
+      <button class="nav" id="jobsBack" type="button" aria-label="Назад к календарю" hidden>‹</button>
       <button class="nav" id="calPrev" type="button" aria-label="Предыдущий месяц">‹</button>
       <h2 class="cal-title" id="calTitle">Календарь</h2>
       <button class="nav" id="calNext" type="button" aria-label="Следующий месяц">›</button>
@@ -662,10 +855,27 @@
 
     <p class="cal-total" id="calTotal">Пока ничего не записано</p>
 
+    <div class="cal-foot">
+      <div class="cal-break" id="calBreak"></div>
+      <button class="link" id="calJobsBtn" type="button">Места работы</button>
+    </div>
+
+    <div class="jobs-view" id="jobsView">
+      <div class="jobs-list" id="jobsList"></div>
+      <button class="add-job" id="jobAdd" type="button">+ Добавить место работы</button>
+      <p class="jobs-hint" id="jobsHint">До трёх мест. Цвет рамки в календаре подскажет, где вы работали.</p>
+      <button class="save jobs-done" id="jobsDone" type="button">Готово</button>
+    </div>
+
     <div class="cal-edit" id="calEdit">
       <div class="edit-head">
         <span id="calEditDate">Сегодня</span>
         <button class="nav close" id="calEditClose" type="button" aria-label="Закрыть ввод часов">✕</button>
+      </div>
+
+      <div class="edit-jobs">
+        <span class="edit-label">Место работы</span>
+        <div class="jobs-bar" id="calJobs"></div>
       </div>
 
       <div class="edit-row">
@@ -1097,7 +1307,32 @@
   const calPrev = document.getElementById('calPrev');
   const calNext = document.getElementById('calNext');
 
+  const JOBS_KEY = 'clock-jobs';
+  const LAST_JOB_KEY = 'clock-last-job';
+  const MAX_JOBS = 3;
+  const PALETTE = ['#ff9f0a','#30d158','#0a84ff','#bf5af2','#ff375f','#ffd60a','#64d2ff','#ac8e68'];
+  const COLOR_NAMES = {
+    '#ff9f0a': 'оранжевый', '#30d158': 'зелёный', '#0a84ff': 'синий',
+    '#bf5af2': 'фиолетовый', '#ff375f': 'розовый', '#ffd60a': 'жёлтый',
+    '#64d2ff': 'голубой', '#ac8e68': 'коричневый'
+  };
+
+  const calSection = document.querySelector('.cal');
+  const jobsView = document.getElementById('jobsView');
+  const jobsList = document.getElementById('jobsList');
+  const jobsHint = document.getElementById('jobsHint');
+  const jobAdd = document.getElementById('jobAdd');
+  const jobsDone = document.getElementById('jobsDone');
+  const jobsBack = document.getElementById('jobsBack');
+  const calJobs = document.getElementById('calJobs');
+  const calJobsBtn = document.getElementById('calJobsBtn');
+  const calBreak = document.getElementById('calBreak');
+
+  let jobs = loadJobs();
   let work = loadWork();
+  let lastJob = loadLastJob();
+  let inJobsView = false;
+  let calJob = null;
   let calYear = 0, calMonth = 0, calReady = false;
   let calSelected = null;
   let calLastFocus = null;
@@ -1105,18 +1340,56 @@
 
   const pad2 = (n) => (n < 10 ? '0' : '') + n;
   const isoKey = (y, m, d) => y + '-' + pad2(m + 1) + '-' + pad2(d);
+  function makeId() { return 'j' + Math.random().toString(36).slice(2, 8); }
 
+  function loadJobs() {
+    const out = [];
+    try {
+      const raw = localStorage.getItem(JOBS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        for (const j of arr) {
+          if (!j || typeof j !== 'object') continue;
+          const name = typeof j.name === 'string' ? j.name.trim().slice(0, 20) : '';
+          const color = typeof j.color === 'string' && /^#[0-9a-f]{6}$/i.test(j.color)
+            ? j.color : PALETTE[out.length % PALETTE.length];
+          out.push({ id: j.id ? String(j.id) : makeId(), name: name || 'Работа', color });
+          if (out.length === MAX_JOBS) break;
+        }
+      }
+    } catch (err) {}
+    return out;
+  }
+
+  function loadLastJob() {
+    try {
+      const id = localStorage.getItem(LAST_JOB_KEY) || '';
+      return id && jobById(id) ? id : null;
+    } catch (err) { return null; }
+  }
+
+  // старый формат: "2026-12-05": 8 → новый: { hours: 8, job: null }
   function loadWork() {
     const out = {};
     try {
       const raw = localStorage.getItem(CAL_KEY);
-      if (!raw) return out;
-      const obj = JSON.parse(raw);
+      const obj = raw ? JSON.parse(raw) : null;
       if (!obj || typeof obj !== 'object') return out;
       for (const key in obj) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
-        const v = Number(obj[key]);
-        if (isFinite(v) && v > 0) out[key] = Math.min(24, Math.round(v * 100) / 100);
+        const val = obj[key];
+        let hours = 0, job = null;
+        if (typeof val === 'number') {
+          hours = val;
+        } else if (val && typeof val === 'object') {
+          hours = Number(val.hours);
+          job = typeof val.job === 'string' ? val.job : null;
+        }
+        if (!isFinite(hours) || hours <= 0) continue;
+        out[key] = {
+          hours: Math.min(24, Math.round(hours * 100) / 100),
+          job: job
+        };
       }
     } catch (err) {}
     return out;
@@ -1124,6 +1397,28 @@
 
   function saveWork() {
     try { localStorage.setItem(CAL_KEY, JSON.stringify(work)); } catch (err) {}
+  }
+
+  function saveJobs() {
+    try { localStorage.setItem(JOBS_KEY, JSON.stringify(jobs)); } catch (err) {}
+  }
+
+  function saveLastJob() {
+    try {
+      if (lastJob) localStorage.setItem(LAST_JOB_KEY, lastJob);
+      else localStorage.removeItem(LAST_JOB_KEY);
+    } catch (err) {}
+  }
+
+  function jobById(id) {
+    for (let i = 0; i < jobs.length; i++) if (jobs[i].id === id) return jobs[i];
+    return null;
+  }
+
+  // "#ff9f0a" + 0.14 → "rgba(255,159,10,.14)"
+  function tintOf(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
   }
 
   // 8 → «8», 8.5 → «8,5»
@@ -1145,7 +1440,7 @@
   }
 
   function renderCalendar() {
-    calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
+    if (!inJobsView) calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
 
     const first = new Date(calYear, calMonth, 1);
     const lead = (first.getDay() + 6) % 7;                 // 0 = понедельник
@@ -1169,7 +1464,9 @@
       }
 
       const key = isoKey(calYear, calMonth, dayNum);
-      const hours = work[key];
+      const entry = work[key];
+      const hours = entry ? entry.hours : 0;
+      const job = entry && entry.job ? jobById(entry.job) : null;
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1178,6 +1475,15 @@
       if (key === todayKey) btn.classList.add('today');
       if (key === calSelected) btn.classList.add('sel');
       if (i % 7 >= 5) btn.classList.add('weekend');
+
+      if (job) {
+        btn.classList.add('has-job');
+        btn.style.setProperty('--ring', job.color);
+        btn.style.setProperty('--tint', tintOf(job.color, 0.13));
+        const ring = document.createElement('span');
+        ring.className = 'job-ring';
+        btn.appendChild(ring);
+      }
 
       const dn = document.createElement('span');
       dn.className = 'dn';
@@ -1193,7 +1499,8 @@
 
       btn.setAttribute('aria-label',
         dayNum + ' ' + MONTHS_GEN[calMonth] +
-        (hours ? ', ' + fmtH(hours) + ' ' + hoursWord(hours) : ', пусто'));
+        (hours ? ', ' + fmtH(hours) + ' ' + hoursWord(hours) : ', пусто') +
+        (job ? ', ' + job.name : ''));
 
       btn.addEventListener('click', function () { openEditor(key); });
       calGrid.appendChild(btn);
@@ -1201,15 +1508,32 @@
     }
 
     let sum = 0, count = 0;
+    const byJob = new Map();
     for (let d = 1; d <= daysIn; d++) {
-      const v = work[isoKey(calYear, calMonth, d)];
-      if (v) { sum += v; count++; }
+      const entry = work[isoKey(calYear, calMonth, d)];
+      if (!entry) continue;
+      sum += entry.hours;
+      count++;
+      if (entry.job) byJob.set(entry.job, (byJob.get(entry.job) || 0) + entry.hours);
     }
     sum = Math.round(sum * 100) / 100;
 
     calTotal.textContent = count
       ? fmtH(sum) + ' ' + hoursWord(sum) + ' · ' + count + ' ' + plural(count, 'день', 'дня', 'дней')
       : 'Пока ничего не записано';
+
+    // сколько часов пришлось на каждое место работы
+    calBreak.textContent = '';
+    jobs.forEach(function (job) {
+      const v = byJob.get(job.id);
+      if (!v) return;
+      const item = document.createElement('span');
+      const dot = document.createElement('i');
+      dot.style.setProperty('--jc', job.color);
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode(job.name + ' ' + fmtH(Math.round(v * 100) / 100) + ' ч'));
+      calBreak.appendChild(item);
+    });
   }
 
   function openEditor(key) {
@@ -1220,9 +1544,16 @@
 
     calEditDate.textContent = d + ' ' + MONTHS_GEN[m] + ', ' + WEEKDAYS[wd];
 
-    const v = work[key];
-    calInput.value = v == null ? '' : String(v);
-    calDelete.hidden = v == null;
+    const entry = work[key];
+    calInput.value = entry ? String(entry.hours) : '';
+    calDelete.hidden = entry == null;
+
+    // место работы: из записи, иначе последнее использованное, иначе первое
+    if (entry && entry.job && jobById(entry.job)) calJob = entry.job;
+    else if (lastJob && jobById(lastJob)) calJob = lastJob;
+    else calJob = jobs.length ? jobs[0].id : null;
+
+    renderJobChips();
 
     const diff = diffMinutes();
     calFromClock.hidden = diff <= 0;
@@ -1238,6 +1569,44 @@
     }
   }
 
+  function renderJobChips() {
+    calJobs.textContent = '';
+
+    jobs.forEach(function (job) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'job-chip' + (job.id === calJob ? ' on' : '');
+      chip.style.setProperty('--jc', job.color);
+      chip.style.setProperty('--jbg', tintOf(job.color, 0.16));
+      chip.setAttribute('aria-pressed', job.id === calJob ? 'true' : 'false');
+
+      const dot = document.createElement('span');
+      dot.className = 'jd';
+      const name = document.createElement('span');
+      name.className = 'jn';
+      name.textContent = job.name;
+
+      chip.appendChild(dot);
+      chip.appendChild(name);
+      chip.addEventListener('click', function () {
+        calJob = job.id;
+        lastJob = job.id;
+        saveLastJob();
+        renderJobChips();
+      });
+      calJobs.appendChild(chip);
+    });
+
+    if (jobs.length < MAX_JOBS) {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'job-chip add';
+      add.textContent = jobs.length ? '+ ещё' : '+ Добавить место работы';
+      add.addEventListener('click', openJobs);
+      calJobs.appendChild(add);
+    }
+  }
+
   function closeEditor() {
     calEdit.classList.remove('show');
     calSelected = null;
@@ -1249,8 +1618,15 @@
     const key = calSelected;
     const n = readHours();
 
-    if (n === null || n === 0) delete work[key];
-    else work[key] = n;
+    if (n === null || n === 0) {
+      delete work[key];
+    } else {
+      work[key] = { hours: n, job: calJob || null };
+      if (calJob) {
+        lastJob = calJob;
+        saveLastJob();
+      }
+    }
 
     saveWork();
     closeEditor();
@@ -1266,6 +1642,176 @@
     closeEditor();
     const el = dayEls.get(key);
     if (el) el.focus();
+  }
+
+  // ---------- места работы ----------
+  function openJobs() {
+    inJobsView = true;
+    calSection.classList.add('view-jobs');
+    calTitle.textContent = 'Места работы';
+    jobsBack.hidden = false;
+    renderJobs();
+
+    requestAnimationFrame(function () {
+      const fine = window.matchMedia('(pointer:fine)').matches;
+      const first = jobs.length ? jobsList.querySelector('.job-name') : null;
+      if (fine && first) first.focus();
+      else jobsBack.focus();
+    });
+  }
+
+  function closeJobs() {
+    inJobsView = false;
+    calSection.classList.remove('view-jobs');
+    jobsBack.hidden = true;
+    calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
+    renderCalendar();
+    if (calEdit.classList.contains('show')) renderJobChips();
+    calJobsBtn.focus();
+  }
+
+  function renderJobs() {
+    jobsList.textContent = '';
+
+    jobs.forEach(function (job, idx) {
+      const row = document.createElement('div');
+      row.className = 'job-row';
+      row.style.setProperty('--jc', job.color);
+
+      const top = document.createElement('div');
+      top.className = 'job-top';
+
+      const dot = document.createElement('span');
+      dot.className = 'job-dot';
+
+      const name = document.createElement('input');
+      name.type = 'text';
+      name.className = 'job-name';
+      name.value = job.name;
+      name.maxLength = 20;
+      name.setAttribute('aria-label', 'Название места работы ' + (idx + 1));
+      name.addEventListener('input', function () {
+        job.name = name.value.slice(0, 20);
+        saveJobs();
+        renderJobChips();
+        renderCalendar();
+      });
+      name.addEventListener('blur', function () {
+        const t = name.value.trim().slice(0, 20);
+        job.name = t || 'Работа';
+        name.value = job.name;
+        saveJobs();
+        renderJobChips();
+        renderCalendar();
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'job-del';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', 'Удалить место работы «' + job.name + '»');
+      del.addEventListener('click', function () { removeJob(job.id); });
+
+      top.appendChild(dot);
+      top.appendChild(name);
+      top.appendChild(del);
+
+      const sw = document.createElement('div');
+      sw.className = 'swatches';
+      PALETTE.forEach(function (color) {
+        const on = color.toLowerCase() === job.color.toLowerCase();
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sw' + (on ? ' on' : '');
+        b.style.setProperty('--jc', color);
+        b.setAttribute('aria-label', 'Цвет: ' + (COLOR_NAMES[color] || color));
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          job.color = color;
+          saveJobs();
+          row.style.setProperty('--jc', color);
+          const all = sw.querySelectorAll('.sw');
+          for (let i = 0; i < all.length; i++) {
+            all[i].classList.remove('on');
+            all[i].setAttribute('aria-pressed', 'false');
+          }
+          b.classList.add('on');
+          b.setAttribute('aria-pressed', 'true');
+          renderJobChips();
+          renderCalendar();
+        });
+        sw.appendChild(b);
+      });
+
+      row.appendChild(top);
+      row.appendChild(sw);
+      jobsList.appendChild(row);
+    });
+
+    jobAdd.hidden = jobs.length >= MAX_JOBS;
+    jobsHint.textContent = jobs.length >= MAX_JOBS
+      ? 'Максимум три места работы. Чтобы добавить другое, удалите одно.'
+      : 'До трёх мест. Цвет рамки в календаре подскажет, где вы работали.';
+  }
+
+  function addJob() {
+    if (jobs.length >= MAX_JOBS) return;
+
+    const used = {};
+    jobs.forEach(function (j) { used[j.color.toLowerCase()] = true; });
+    let color = PALETTE[jobs.length % PALETTE.length];
+    for (let i = 0; i < PALETTE.length; i++) {
+      if (!used[PALETTE[i].toLowerCase()]) { color = PALETTE[i]; break; }
+    }
+
+    let n = 1;
+    while (jobs.some(function (j) { return j.name === 'Работа ' + n; })) n++;
+
+    const job = { id: makeId(), name: 'Работа ' + n, color: color };
+    jobs.push(job);
+    saveJobs();
+
+    lastJob = job.id;
+    saveLastJob();
+    if (calEdit.classList.contains('show')) calJob = job.id;
+
+    renderJobs();
+    renderJobChips();
+    renderCalendar();
+
+    const rows = jobsList.querySelectorAll('.job-row');
+    const last = rows[rows.length - 1];
+    if (last) {
+      const input = last.querySelector('.job-name');
+      if (input) { input.focus(); input.select(); }
+    }
+  }
+
+  function removeJob(id) {
+    const job = jobById(id);
+    if (!job) return;
+
+    let used = 0;
+    for (const k in work) if (work[k].job === id) used++;
+
+    if (used) {
+      const ok = window.confirm(
+        'Удалить «' + job.name + '»? Часы за ' + used + ' ' +
+        plural(used, 'день', 'дня', 'дней') + ' останутся, но без цвета.'
+      );
+      if (!ok) return;
+    }
+
+    jobs = jobs.filter(function (j) { return j.id !== id; });
+    for (const k in work) if (work[k].job === id) work[k].job = null;
+    if (lastJob === id) { lastJob = null; saveLastJob(); }
+    if (calJob === id) calJob = jobs.length ? jobs[0].id : null;
+
+    saveJobs();
+    saveWork();
+    renderJobs();
+    renderJobChips();
+    renderCalendar();
   }
 
   function openCalendar() {
@@ -1290,6 +1836,12 @@
 
   function closeCalendar() {
     calSheet.hidden = true;
+    if (inJobsView) {
+      inJobsView = false;
+      calSection.classList.remove('view-jobs');
+      jobsBack.hidden = true;
+      calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
+    }
     closeEditor();
     if (calLastFocus && calLastFocus.focus) calLastFocus.focus();
   }
@@ -1300,6 +1852,11 @@
     closeEditor();
     calClose.focus();
   });
+
+  calJobsBtn.addEventListener('click', openJobs);
+  jobsBack.addEventListener('click', closeJobs);
+  jobsDone.addEventListener('click', closeJobs);
+  jobAdd.addEventListener('click', addJob);
 
   calPrev.addEventListener('click', function () {
     calMonth--;
@@ -1361,7 +1918,9 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || calSheet.hidden) return;
-    if (calEdit.classList.contains('show')) {
+    if (inJobsView) {
+      closeJobs();
+    } else if (calEdit.classList.contains('show')) {
       closeEditor();
       calClose.focus();
     } else {
