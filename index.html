@@ -536,13 +536,22 @@
   .cal.view-stats .cal-total,
   .cal.view-stats .cal-week-sum,
   .cal.view-stats .cal-foot,
-  .cal.view-stats .cal-edit{display:none}
+  .cal.view-stats .cal-edit,
+  .cal.view-pay .cal-week,
+  .cal.view-pay .cal-grid,
+  .cal.view-pay .cal-total,
+  .cal.view-pay .cal-week-sum,
+  .cal.view-pay .cal-foot,
+  .cal.view-pay .cal-edit{display:none}
   .cal.view-jobs #calPrev,
   .cal.view-jobs #calNext,
   .cal.view-stats #calPrev,
-  .cal.view-stats #calNext{display:none}
+  .cal.view-stats #calNext,
+  .cal.view-pay #calPrev,
+  .cal.view-pay #calNext{display:none}
   .cal.view-jobs .jobs-view,
-  .cal.view-stats .stats-view{display:flex}
+  .cal.view-stats .stats-view,
+  .cal.view-pay .pay-view{display:flex}
   /* пока открыт ввод часов, неделя и ссылки не нужны */
   .cal.editing .cal-week-sum,
   .cal.editing .cal-foot{display:none}
@@ -980,6 +989,213 @@
   .stat-cell b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
   .stat-cell span{font-size:10px;line-height:1.2;color:var(--muted)}
 
+  /* ---------- деньги: выплаты и остатки ---------- */
+  .pay-view{
+    display:none;
+    flex-direction:column;
+    gap:8px;
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .pay-hero{
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--bg);
+  }
+  .pay-hero > span{
+    font-size:clamp(9px,1.35vmin,10px);
+    font-weight:600;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .pay-hero > b{
+    font-size:clamp(21px,3.6vmin,27px);
+    font-weight:750;
+    font-variant-numeric:tabular-nums;
+  }
+  .pay-hero > b.neg{color:#ff9f0a}
+  .pay-hero > small{
+    font-size:clamp(10px,1.45vmin,11.5px);
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .pay-month{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:6px 10px 7px;
+    border:1px solid var(--line);
+    border-radius:13px;
+  }
+  .pay-month-head{display:flex;align-items:center;gap:4px;margin-bottom:1px}
+  .pay-month-head b{
+    flex:1 1 auto;
+    text-align:center;
+    font-size:12px;
+    font-weight:650;
+    font-variant-numeric:tabular-nums;
+  }
+  .pay-mnav{
+    flex:0 0 auto;
+    width:24px;height:24px;
+    display:grid;place-items:center;
+    padding:0;
+    border:0;border-radius:50%;
+    background:transparent;
+    color:var(--muted);
+    font:inherit;font-size:15px;line-height:1;
+    cursor:pointer;
+  }
+  .pay-mnav:hover{background:var(--track);color:var(--text)}
+  .pay-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    font-size:clamp(11px,1.6vmin,12.5px);
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .pay-row b{color:var(--text);font-weight:650}
+  .pay-row b.neg{color:#ff9f0a}
+  .pay-lead{
+    margin:2px 0 0;
+    font-size:clamp(9px,1.35vmin,10px);
+    font-weight:600;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .pay-jobs{display:flex;flex-direction:column;gap:5px}
+  .pay-job{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 10px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--bg);
+  }
+  .pay-job .jd{
+    width:10px;height:10px;
+    border-radius:50%;
+    background:var(--jc,#8e8e93);
+    flex:0 0 auto;
+  }
+  .pay-job .pj-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .pay-job .pj-name{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:12.5px;
+    font-weight:650;
+  }
+  .pay-job .pj-sub{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pay-job .pj-left{
+    flex:0 0 auto;
+    text-align:right;
+    font-size:12.5px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+  .pay-job .pj-left span{
+    display:block;
+    font-size:9px;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .pay-job .pj-left.neg{color:#ff9f0a}
+  .pay-job .pj-left.done{color:#30d158}
+  .pay-empty{
+    margin:0;
+    padding:2px 0;
+    text-align:center;
+    font-size:11px;
+    line-height:1.4;
+    color:var(--muted);
+  }
+  .pay-add{
+    width:100%;
+    margin-left:0;
+    height:36px;
+  }
+  .pay-add[disabled]{opacity:.45;pointer-events:none}
+  .pay-form{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    padding:9px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:var(--bg);
+  }
+  .pay-form[hidden]{display:none}
+  .pay-form .hours{
+    flex:1 1 auto;
+    width:auto;
+    padding:0 10px;
+    text-align:left;
+    font-size:15px;
+  }
+  .pay-date{
+    flex:0 0 auto;
+    height:38px;
+    padding:0 8px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--bg);
+    color:var(--text);
+    font:inherit;
+    font-size:12px;
+    font-variant-numeric:tabular-nums;
+  }
+  .pay-date:focus{outline:none;border-color:var(--muted)}
+  .pay-hint{margin:0;font-size:10.5px;color:#e5484d}
+  .pay-hint[hidden]{display:none}
+  .pay-actions{display:flex;align-items:center;gap:6px}
+  .pay-actions .save{flex:1 1 auto;margin-left:0}
+  .pay-history{display:flex;flex-direction:column;gap:3px}
+  .pay-item{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:4px 4px 4px 8px;
+    border:1px solid transparent;
+    border-radius:10px;
+    background:var(--bg);
+    font-size:12px;
+  }
+  .pay-item .pd{
+    flex:0 0 auto;
+    width:60px;
+    color:var(--muted);
+    font-size:10.5px;
+    font-variant-numeric:tabular-nums;
+  }
+  .pay-item .jd{
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--jc,#8e8e93);
+    flex:0 0 auto;
+  }
+  .pay-item .pn{
+    flex:1 1 auto;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-weight:600;
+  }
+  .pay-item .pm{flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums}
+  .pay-item .shift-del{margin:0;width:26px;height:26px}
+
   /* фокус: у календаря скругление поменьше, чем у «таблеток» */
   .day:focus-visible,.step:focus-visible,.save:focus-visible,.nav:focus-visible,
   .job-chip:focus-visible,.sw:focus-visible,.add-job:focus-visible,.link:focus-visible,
@@ -1137,6 +1353,7 @@
     <div class="cal-foot">
       <div class="cal-break" id="calBreak"></div>
       <div class="cal-links">
+        <button class="link" id="calPayBtn" type="button">Деньги</button>
         <button class="link" id="calStatsBtn" type="button">Статистика</button>
         <button class="link" id="calJobsBtn" type="button">Настройки</button>
       </div>
@@ -1173,6 +1390,51 @@
       <div class="stat-grid" id="statCards"></div>
       <div class="cal-break" id="statsJobs"></div>
       <button class="save jobs-done" id="statsDone" type="button">Готово</button>
+    </div>
+
+    <div class="pay-view" id="payView">
+      <div class="pay-hero">
+        <span id="payHeroLabel">К получению</span>
+        <b id="payHero">0 ₽</b>
+        <small id="payHeroSub">заработано 0 ₽ · получено 0 ₽</small>
+      </div>
+
+      <div class="pay-month">
+        <div class="pay-month-head">
+          <button class="pay-mnav" id="payPrev" type="button" aria-label="Предыдущий месяц">‹</button>
+          <b id="payMonthTitle">Месяц</b>
+          <button class="pay-mnav" id="payNext" type="button" aria-label="Следующий месяц">›</button>
+        </div>
+        <div class="pay-row"><span>Заработано</span><b id="payMonthEarned">0 ₽</b></div>
+        <div class="pay-row"><span>Выплачено</span><b id="payMonthPaid">0 ₽</b></div>
+        <div class="pay-row"><span id="payMonthLeftLabel">К получению</span><b id="payMonthLeft">0 ₽</b></div>
+      </div>
+
+      <p class="pay-lead">По местам работы</p>
+      <div class="pay-jobs" id="payJobs"></div>
+
+      <button class="save pay-add" id="payAdd" type="button">＋ Выплата</button>
+
+      <div class="pay-form" id="payForm" hidden>
+        <div class="edit-row">
+          <input class="hours" id="payAmount" type="number" inputmode="decimal"
+                 min="0" max="100000000" step="100" placeholder="15 000"
+                 aria-label="Сумма выплаты, рублей">
+          <span class="unit" aria-hidden="true">₽</span>
+          <input class="pay-date" id="payDate" type="date" aria-label="Дата выплаты">
+        </div>
+        <div class="jobs-bar" id="payJobChips"></div>
+        <p class="pay-hint" id="payHint" hidden>Введите сумму больше нуля.</p>
+        <div class="pay-actions">
+          <button class="ghost" id="payCancel" type="button">Отмена</button>
+          <button class="save" id="paySubmit" type="button">Добавить выплату</button>
+        </div>
+      </div>
+
+      <p class="pay-lead">История выплат</p>
+      <div class="pay-history" id="payHistory"></div>
+
+      <button class="save jobs-done" id="payDone" type="button">Готово</button>
     </div>
 
     <div class="cal-edit" id="calEdit">
@@ -1608,6 +1870,7 @@
   const LAST_JOB_KEY = 'clock-last-job';
   const LAST_HOURS_KEY = 'clock-last-hours';
   const NORM_KEY = 'clock-week-norm';
+  const PAY_KEY = 'clock-payments';
 
   const MAX_JOBS = 3;
   const MAX_SHIFTS = 6;
@@ -1652,6 +1915,7 @@
   const jobsBack = document.getElementById('jobsBack');
   const calJobs = document.getElementById('calJobs');
   const calJobsBtn = document.getElementById('calJobsBtn');
+  const calPayBtn = document.getElementById('calPayBtn');
   const calStatsBtn = document.getElementById('calStatsBtn');
   const calBreak = document.getElementById('calBreak');
   const calWeek = document.getElementById('calWeek');
@@ -1669,6 +1933,29 @@
   const statsMonth = document.getElementById('statsMonth');
   const statsJobs = document.getElementById('statsJobs');
   const statsDone = document.getElementById('statsDone');
+
+  const payView = document.getElementById('payView');
+  const payHero = document.getElementById('payHero');
+  const payHeroLabel = document.getElementById('payHeroLabel');
+  const payHeroSub = document.getElementById('payHeroSub');
+  const payMonthTitle = document.getElementById('payMonthTitle');
+  const payMonthEarned = document.getElementById('payMonthEarned');
+  const payMonthPaid = document.getElementById('payMonthPaid');
+  const payMonthLeft = document.getElementById('payMonthLeft');
+  const payMonthLeftLabel = document.getElementById('payMonthLeftLabel');
+  const payPrev = document.getElementById('payPrev');
+  const payNext = document.getElementById('payNext');
+  const payJobs = document.getElementById('payJobs');
+  const payAdd = document.getElementById('payAdd');
+  const payForm = document.getElementById('payForm');
+  const payAmount = document.getElementById('payAmount');
+  const payDate = document.getElementById('payDate');
+  const payJobChips = document.getElementById('payJobChips');
+  const payHint = document.getElementById('payHint');
+  const paySubmit = document.getElementById('paySubmit');
+  const payCancel = document.getElementById('payCancel');
+  const payHistory = document.getElementById('payHistory');
+  const payDone = document.getElementById('payDone');
 
   const normInput = document.getElementById('normInput');
   const normMinus = document.getElementById('normMinus');
@@ -1689,7 +1976,11 @@
   let lastJob = loadLastJob();
   let lastHours = loadLastHours();
   let weekNorm = loadNorm();
+  let payments = loadPayments();
   let viewName = 'cal';
+  let payJob = null;
+  let payFormOpen = false;
+  let viewOpener = null;
   let calJob = null;
   let calEditId = -1;
   let calYear = 0, calMonth = 0, calReady = false;
@@ -1753,6 +2044,37 @@
       const raw = localStorage.getItem(NORM_KEY);
       return raw == null ? DEFAULT_NORM : normValue(raw);
     } catch (err) { return DEFAULT_NORM; }
+  }
+
+  // выплаты: [{ id, date: 'YYYY-MM-DD', job, amount }]
+  function sanitizePayments(arr) {
+    const out = [];
+    if (!Array.isArray(arr)) return out;
+    for (let i = 0; i < arr.length; i++) {
+      const p = arr[i];
+      if (!p || typeof p !== 'object') continue;
+      const date = typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : '';
+      const amount = Number(p.amount);
+      if (!date || !isFinite(amount) || amount <= 0) continue;
+      out.push({
+        id: p.id ? String(p.id) : makeId(),
+        date: date,
+        job: typeof p.job === 'string' ? p.job : null,
+        amount: round2(Math.min(100000000, amount))
+      });
+    }
+    return out;
+  }
+
+  function loadPayments() {
+    try {
+      const raw = localStorage.getItem(PAY_KEY);
+      return raw ? sanitizePayments(JSON.parse(raw)) : [];
+    } catch (err) { return []; }
+  }
+
+  function savePayments() {
+    try { localStorage.setItem(PAY_KEY, JSON.stringify(payments)); } catch (err) {}
   }
 
   // одна дата → список смен: [{ h, job }]
@@ -1847,6 +2169,48 @@
     const v = Math.round(n);
     if (!v) return '';
     return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
+  }
+
+  // деньги в интерфейсе: 0 → «0 ₽», остальное — с неразрывными пробелами
+  function money0(n) { return fmtMoney(Math.abs(Math.round(n))) || '0\u00A0₽'; }
+
+  function fmtPayDate(key) {
+    const y = Number(key.slice(0, 4));
+    const m = Number(key.slice(5, 7)) - 1;
+    const d = Number(key.slice(8, 10));
+    const year = y === new Date().getFullYear() ? '' : ' ' + String(y).slice(2);
+    return d + ' ' + MONTHS_SHORT[m] + year;
+  }
+
+  // заработок и выплаты; prefix = 'YYYY-MM' ограничивает месяцем
+  function moneyTotals(prefix) {
+    const earnedBy = new Map();
+    const paidBy = new Map();
+    let earned = 0, paid = 0;
+
+    for (const key in work) {
+      if (prefix && key.slice(0, 7) !== prefix) continue;
+      work[key].forEach(function (e) {
+        const j = jobOf(e);
+        if (!j || !j.rate) return;
+        const m = e.h * j.rate;
+        earned += m;
+        earnedBy.set(j.id, (earnedBy.get(j.id) || 0) + m);
+      });
+    }
+
+    payments.forEach(function (p) {
+      if (prefix && p.date.slice(0, 7) !== prefix) return;
+      paid += p.amount;
+      if (p.job) paidBy.set(p.job, (paidBy.get(p.job) || 0) + p.amount);
+    });
+
+    return {
+      earned: Math.round(earned),
+      paid: Math.round(paid),
+      earnedBy: earnedBy,
+      paidBy: paidBy
+    };
   }
 
   function startOfWeek(d) {
@@ -2308,11 +2672,12 @@
     updateTodayBtn();
   }
 
-  // ---------- представления: календарь / настройки / статистика ----------
+  // ---------- представления: календарь / деньги / настройки / статистика ----------
   function setView(v) {
     viewName = v;
     calSection.classList.toggle('view-jobs', v === 'jobs');
     calSection.classList.toggle('view-stats', v === 'stats');
+    calSection.classList.toggle('view-pay', v === 'pay');
     jobsBack.hidden = v === 'cal';
 
     if (v === 'cal') {
@@ -2324,6 +2689,9 @@
       renderJobs();
       renderNorm();
       renderJobChips();
+    } else if (v === 'pay') {
+      calTitle.textContent = 'Деньги';
+      renderPay();
     } else {
       calTitle.textContent = 'Статистика';
       renderStats();
@@ -2331,7 +2699,15 @@
     }
   }
 
+  function openPay() {
+    viewOpener = calPayBtn;
+    closePayForm();
+    setView('pay');
+    requestAnimationFrame(function () { jobsBack.focus(); });
+  }
+
   function openJobs() {
+    viewOpener = calJobsBtn;
     setView('jobs');
     requestAnimationFrame(function () {
       const fine = window.matchMedia('(pointer:fine)').matches;
@@ -2342,8 +2718,12 @@
   }
 
   function closeView() {
+    closePayForm();
+    const back = viewOpener;
+    viewOpener = null;
     setView('cal');
     if (calEdit.classList.contains('show')) calEditClose.focus();
+    else if (back && back.focus) back.focus();
     else calJobsBtn.focus();
   }
 
@@ -2512,24 +2892,34 @@
     for (const k in work) {
       if (work[k].some(function (e) { return e.job === id; })) used++;
     }
+    const hasPayments = payments.some(function (p) { return p.job === id; });
 
-    if (used) {
-      const ok = window.confirm(
-        'Удалить «' + job.name + '»? Часы за ' + used + ' ' +
-        plural(used, 'день', 'дня', 'дней') + ' останутся, но без цвета.'
-      );
-      if (!ok) return;
+    if (used || hasPayments) {
+      let msg = 'Удалить «' + job.name + '»?';
+      if (used) {
+        msg += ' Часы за ' + used + ' ' + plural(used, 'день', 'дня', 'дней') +
+          ' останутся, но без цвета.';
+      }
+      if (hasPayments) {
+        msg += ' Выплаты сохранятся в общей сумме, но без привязки к месту.';
+      }
+      if (!window.confirm(msg)) return;
     }
 
     jobs = jobs.filter(function (j) { return j.id !== id; });
     for (const k in work) {
       work[k].forEach(function (e) { if (e.job === id) e.job = null; });
     }
+    let payChanged = false;
+    payments.forEach(function (p) {
+      if (p.job === id) { p.job = null; payChanged = true; }
+    });
     if (lastJob === id) { lastJob = null; saveLastJob(); }
     if (calJob === id) calJob = jobs.length ? jobs[0].id : null;
 
     saveJobs();
     saveWork();
+    if (payChanged) savePayments();
     renderJobs();
     renderJobChips();
     renderCalendar();
@@ -2647,6 +3037,217 @@
     if (untagged) jobLine(NEUTRAL, 'Без места ' + fmtH(untagged) + ' ч');
   }
 
+  // ---------- деньги: выплаты и остатки ----------
+  function renderPay() {
+    const all = moneyTotals(null);
+    const monthPrefix = calYear + '-' + pad2(calMonth + 1);
+    const mon = moneyTotals(monthPrefix);
+
+    payMonthTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
+    payMonthEarned.textContent = money0(mon.earned);
+    payMonthPaid.textContent = money0(mon.paid);
+
+    const monthLeft = mon.earned - mon.paid;
+    payMonthLeftLabel.textContent = monthLeft < 0 ? 'Переплата за месяц' : 'К получению за месяц';
+    payMonthLeft.textContent = money0(monthLeft);
+    payMonthLeft.classList.toggle('neg', monthLeft < 0);
+
+    const left = all.earned - all.paid;
+    payHeroLabel.textContent = left < 0 ? 'Переплата' : 'Сейчас к получению';
+    payHero.textContent = money0(left);
+    payHero.classList.toggle('neg', left < 0);
+    payHeroSub.textContent = 'заработано ' + money0(all.earned) + ' · получено ' + money0(all.paid);
+
+    // баланс по каждому месту работы
+    payJobs.textContent = '';
+    let shown = 0;
+
+    jobs.forEach(function (job) {
+      const earned = Math.round(all.earnedBy.get(job.id) || 0);
+      const paid = Math.round(all.paidBy.get(job.id) || 0);
+      if (!earned && !paid) return;
+      shown++;
+
+      const row = el('div', 'pay-job');
+      row.style.setProperty('--jc', job.color);
+
+      const dot = el('span', 'jd');
+      const main = el('div', 'pj-main');
+      const name = el('span', 'pj-name');
+      name.textContent = job.name;
+      const sub = el('span', 'pj-sub');
+      sub.textContent = 'заработано ' + money0(earned) + ' · получено ' + money0(paid);
+      main.appendChild(name);
+      main.appendChild(sub);
+
+      const rest = earned - paid;
+      const box = el('div', 'pj-left' + (rest < 0 ? ' neg' : rest === 0 ? ' done' : ''));
+      const value = document.createTextNode(money0(rest));
+      const caption = el('span');
+      caption.textContent = rest < 0 ? 'переплата' : rest === 0 ? 'получено всё' : 'осталось';
+      box.appendChild(value);
+      box.appendChild(caption);
+
+      row.appendChild(dot);
+      row.appendChild(main);
+      row.appendChild(box);
+      payJobs.appendChild(row);
+    });
+
+    if (!shown) {
+      const empty = el('p', 'pay-empty');
+      empty.textContent = jobs.length
+        ? 'Пока нет ни заработка, ни выплат. Добавьте смены с часовой ставкой.'
+        : 'Сначала добавьте место работы и ставку в «Настройках».';
+      payJobs.appendChild(empty);
+    }
+
+    payAdd.disabled = !jobs.length;
+    if (payFormOpen) renderPayChips();
+
+    // история: новые сверху
+    payHistory.textContent = '';
+    const sorted = payments.slice().sort(function (a, b) {
+      if (a.date === b.date) return 0;
+      return a.date < b.date ? 1 : -1;
+    });
+
+    if (!sorted.length) {
+      const empty = el('p', 'pay-empty');
+      empty.textContent = 'Выплат пока нет. Нажмите «＋ Выплата», чтобы записать полученные деньги.';
+      payHistory.appendChild(empty);
+    }
+
+    sorted.forEach(function (p) {
+      const job = p.job ? jobById(p.job) : null;
+      const row = el('div', 'pay-item');
+      row.style.setProperty('--jc', job ? job.color : NEUTRAL);
+
+      const date = el('span', 'pd');
+      date.textContent = fmtPayDate(p.date);
+
+      const dot = el('span', 'jd');
+      const name = el('span', 'pn');
+      name.textContent = job ? job.name : 'Без места';
+      const sum = el('span', 'pm');
+      sum.textContent = money0(p.amount);
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'shift-del';
+      del.textContent = '✕';
+      del.setAttribute('aria-label',
+        'Удалить выплату ' + money0(p.amount) + ' от ' + fmtPayDate(p.date) + ' (' + name.textContent + ')');
+      del.addEventListener('click', function () { removePayment(p.id); });
+
+      row.appendChild(date);
+      row.appendChild(dot);
+      row.appendChild(name);
+      row.appendChild(sum);
+      row.appendChild(del);
+      payHistory.appendChild(row);
+    });
+  }
+
+  function renderPayChips() {
+    payJobChips.textContent = '';
+
+    jobs.forEach(function (job) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'job-chip' + (job.id === payJob ? ' on' : '');
+      chip.style.setProperty('--jc', job.color);
+      chip.style.setProperty('--jbg', tintOf(job.color, 0.16));
+      chip.setAttribute('aria-pressed', job.id === payJob ? 'true' : 'false');
+
+      const dot = el('span', 'jd');
+      const name = el('span', 'jn');
+      name.textContent = job.name;
+
+      chip.appendChild(dot);
+      chip.appendChild(name);
+      chip.addEventListener('click', function () {
+        payJob = job.id;
+        renderPayChips();
+      });
+      payJobChips.appendChild(chip);
+    });
+  }
+
+  function readMoney() {
+    const raw = String(payAmount.value).replace(/[\s\u00A0]/g, '').replace(',', '.');
+    if (raw === '') return 0;
+    const n = Number(raw);
+    if (!isFinite(n) || n <= 0) return 0;
+    return Math.min(100000000, Math.round(n));
+  }
+
+  function openPayForm() {
+    if (!jobs.length) return;
+    if (!payJob || !jobById(payJob)) {
+      payJob = lastJob && jobById(lastJob) ? lastJob : jobs[0].id;
+    }
+    payFormOpen = true;
+    payForm.hidden = false;
+    payAdd.hidden = true;
+    payAmount.value = '';
+    payAmount.removeAttribute('aria-invalid');
+    payDate.value = todayKey();
+    payHint.hidden = true;
+    renderPayChips();
+
+    if (window.matchMedia('(pointer:fine)').matches) {
+      payAmount.focus();
+      payAmount.select();
+    }
+  }
+
+  function closePayForm() {
+    payFormOpen = false;
+    payForm.hidden = true;
+    payAdd.hidden = false;
+    payHint.hidden = true;
+    payAmount.removeAttribute('aria-invalid');
+  }
+
+  function addPayment() {
+    const amount = readMoney();
+    if (!amount) {
+      payHint.hidden = false;
+      payAmount.setAttribute('aria-invalid', 'true');
+      payAmount.focus();
+      return;
+    }
+
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(payDate.value) ? payDate.value : todayKey();
+    const job = payJob && jobById(payJob) ? payJob : null;
+
+    payments.push({ id: makeId(), date: date, job: job, amount: amount });
+    savePayments();
+
+    closePayForm();
+    renderPay();
+
+    if (window.matchMedia('(pointer:fine)').matches) {
+      payAdd.focus({ preventScroll: true });
+    }
+  }
+
+  function removePayment(id) {
+    const p = payments.find(function (x) { return x.id === id; });
+    if (!p) return;
+    const job = p.job ? jobById(p.job) : null;
+    const ok = window.confirm(
+      'Удалить выплату ' + money0(p.amount) + ' от ' + fmtPayDate(p.date) +
+      (job ? ' («' + job.name + '»)' : '') + '?'
+    );
+    if (!ok) return;
+
+    payments = payments.filter(function (x) { return x.id !== id; });
+    savePayments();
+    renderPay();
+  }
+
   // ---------- резервная копия ----------
   function download(name, text, mime) {
     try {
@@ -2670,10 +3271,11 @@
   function exportJson() {
     const data = {
       app: 'clock-hours',
-      version: 3,
+      version: 4,
       savedAt: new Date().toISOString(),
       jobs: jobs,
       work: work,
+      payments: payments,
       norm: weekNorm,
       lastJob: lastJob
     };
@@ -2713,12 +3315,15 @@
 
     const incJobs = sanitizeJobs(obj.jobs);
     const incWork = sanitizeWork(obj.work);
+    const incPayments = sanitizePayments(obj.payments);
     const incNorm = normValue(obj.norm);
     let added = 0;
+    let addedPay = 0;
 
     if (replace) {
       jobs = incJobs;
       work = incWork;
+      payments = incPayments;
       weekNorm = incNorm;
       lastJob = obj.lastJob && jobById(obj.lastJob) ? obj.lastJob : (jobs[0] ? jobs[0].id : null);
       saveLastJob();
@@ -2733,15 +3338,23 @@
         if (jobById(j.id)) return;
         jobs.push(j);
       });
+      incPayments.forEach(function (p) {
+        if (payments.some(function (x) { return x.id === p.id; })) return;
+        payments.push(p);
+        addedPay++;
+      });
     }
 
     saveJobs();
     saveWork();
+    savePayments();
     saveNorm();
     renderNorm();
     setView('jobs');
     updateTodayBtn();
-    window.alert(replace ? 'Данные заменены.' : 'Добавлено дат: ' + added + '.');
+    window.alert(replace
+      ? 'Данные заменены.'
+      : 'Добавлено дат: ' + added + ' · выплат: ' + addedPay + '.');
   }
 
   // ---------- календарь: открытие и закрытие ----------
@@ -2787,11 +3400,22 @@
   function closeCalendar() {
     calSheet.hidden = true;
     viewName = 'cal';
-    calSection.classList.remove('view-jobs', 'view-stats', 'editing');
+    viewOpener = null;
+    closePayForm();
+    calSection.classList.remove('view-jobs', 'view-stats', 'view-pay', 'editing');
     jobsBack.hidden = true;
     closeEditor();
     updateTodayBtn();
     if (calLastFocus && calLastFocus.focus) calLastFocus.focus();
+  }
+
+  function stepMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    closeEditor();
+    if (viewName === 'pay') renderPay();
+    else renderCalendar();
   }
 
   document.getElementById('calendar').addEventListener('click', openCalendar);
@@ -2802,28 +3426,22 @@
   });
 
   calJobsBtn.addEventListener('click', openJobs);
+  calPayBtn.addEventListener('click', openPay);
   calStatsBtn.addEventListener('click', function () {
+    viewOpener = calStatsBtn;
     setView('stats');
     requestAnimationFrame(function () { statsDone.focus(); });
   });
   jobsBack.addEventListener('click', closeView);
   jobsDone.addEventListener('click', closeView);
   statsDone.addEventListener('click', closeView);
+  payDone.addEventListener('click', closeView);
   jobAdd.addEventListener('click', addJob);
 
-  calPrev.addEventListener('click', function () {
-    calMonth--;
-    if (calMonth < 0) { calMonth = 11; calYear--; }
-    closeEditor();
-    renderCalendar();
-  });
-
-  calNext.addEventListener('click', function () {
-    calMonth++;
-    if (calMonth > 11) { calMonth = 0; calYear++; }
-    closeEditor();
-    renderCalendar();
-  });
+  calPrev.addEventListener('click', function () { stepMonth(-1); });
+  calNext.addEventListener('click', function () { stepMonth(1); });
+  payPrev.addEventListener('click', function () { stepMonth(-1); });
+  payNext.addEventListener('click', function () { stepMonth(1); });
 
   calSave.addEventListener('click', saveEntry);
   calDelete.addEventListener('click', deleteDay);
@@ -2853,6 +3471,21 @@
     const h = diffMinutes() / 60;
     calInput.value = String(round2(h));
     calInput.focus();
+  });
+
+  // ---------- выплаты ----------
+  payAdd.addEventListener('click', openPayForm);
+  paySubmit.addEventListener('click', addPayment);
+  payCancel.addEventListener('click', function () {
+    closePayForm();
+    payAdd.focus({ preventScroll: true });
+  });
+  payAmount.addEventListener('input', function () {
+    payHint.hidden = true;
+    payAmount.removeAttribute('aria-invalid');
+  });
+  payAmount.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addPayment(); }
   });
 
   // ---------- норма, экспорт и импорт ----------
@@ -2917,7 +3550,10 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || calSheet.hidden) return;
-    if (viewName !== 'cal') {
+    if (viewName === 'pay' && payFormOpen) {
+      closePayForm();
+      payAdd.focus({ preventScroll: true });
+    } else if (viewName !== 'cal') {
       closeView();
     } else if (calEdit.classList.contains('show')) {
       closeEditor();
