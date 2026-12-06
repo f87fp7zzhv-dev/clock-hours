@@ -1,5 +1,5 @@
 /* Кэш приложения: после первого открытия сайт работает без интернета. */
-const CACHE = 'clock-hours-v6';
+const CACHE = 'clock-hours-v7';
 
 const ASSETS = [
   './',
@@ -30,6 +30,21 @@ self.addEventListener('activate', (event) => {
         keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
+  );
+});
+
+// клик по напоминанию: открыть или сфокусировать приложение
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if (new URL(client.url).origin !== self.location.origin) continue;
+        if (client.focus) return client.focus();
+      }
+      return self.clients.openWindow('./');
+    })
   );
 });
 
