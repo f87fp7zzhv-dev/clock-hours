@@ -451,6 +451,16 @@
     border-radius:15px;
     pointer-events:none;
   }
+  /* несколько смен за день — рамка делится по часам */
+  .day .job-ring.grad{
+    border:0;
+    padding:3px;
+    background:var(--ring);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude;
+  }
 
   .day.today .dn{
     min-width:22px;
@@ -472,7 +482,7 @@
   }
 
   /* итоги по местам работы + ссылка на настройку */
-  .cal-foot{display:flex;align-items:center;gap:8px;min-height:17px}
+  .cal-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:17px}
   .cal-break{
     flex:1 1 auto;
     min-width:0;
@@ -518,11 +528,24 @@
   .cal.view-jobs .cal-week,
   .cal.view-jobs .cal-grid,
   .cal.view-jobs .cal-total,
+  .cal.view-jobs .cal-week-sum,
   .cal.view-jobs .cal-foot,
-  .cal.view-jobs .cal-edit{display:none}
+  .cal.view-jobs .cal-edit,
+  .cal.view-stats .cal-week,
+  .cal.view-stats .cal-grid,
+  .cal.view-stats .cal-total,
+  .cal.view-stats .cal-week-sum,
+  .cal.view-stats .cal-foot,
+  .cal.view-stats .cal-edit{display:none}
   .cal.view-jobs #calPrev,
-  .cal.view-jobs #calNext{display:none}
-  .cal.view-jobs .jobs-view{display:flex}
+  .cal.view-jobs #calNext,
+  .cal.view-stats #calPrev,
+  .cal.view-stats #calNext{display:none}
+  .cal.view-jobs .jobs-view,
+  .cal.view-stats .stats-view{display:flex}
+  /* пока открыт ввод часов, неделя и ссылки не нужны */
+  .cal.editing .cal-week-sum,
+  .cal.editing .cal-foot{display:none}
 
   .jobs-list{display:flex;flex-direction:column;gap:7px}
   .job-row{
@@ -712,10 +735,256 @@
   .ghost.danger{color:#e5484d}
   .ghost[hidden]{display:none}
 
+  /* ---------- неделя и норма ---------- */
+  .cal-week-sum{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    padding:0 2px;
+  }
+  .cal-week-sum[hidden]{display:none}
+  .wsum-line{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+    font-size:clamp(9px,1.35vmin,11px);
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .wsum-line b{color:var(--text);font-weight:650}
+  .wsum-line b.over{color:#ff9f0a}
+  .wbar{
+    height:4px;
+    border-radius:999px;
+    background:var(--track);
+    overflow:hidden;
+  }
+  .wbar span{
+    display:block;
+    height:100%;
+    width:0;
+    border-radius:999px;
+    background:var(--muted);
+    transition:width .3s ease,background-color .3s ease;
+  }
+  .wbar span.over{background:#ff9f0a}
+
+  .cal-links{display:flex;flex:0 0 auto;gap:10px}
+
+  /* ---------- смены в редакторе дня ---------- */
+  .cal-shifts{display:flex;flex-direction:column;gap:4px}
+  .cal-shifts:empty{display:none}
+  .shift{
+    display:flex;
+    align-items:center;
+    gap:1px;
+    border:1px solid transparent;
+    border-radius:10px;
+    background:var(--bg);
+  }
+  .shift.on{border-color:var(--jc)}
+  .shift-main{
+    flex:1 1 auto;
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:5px 4px 5px 8px;
+    border:0;
+    border-radius:10px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;
+    font-size:clamp(11px,1.6vmin,12.5px);
+    text-align:left;
+    cursor:pointer;
+  }
+  .shift-main:hover{background:var(--track)}
+  .shift .jd{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--jc,#8e8e93);
+    flex:0 0 auto;
+  }
+  .shift-name{
+    flex:1 1 auto;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-weight:600;
+  }
+  .shift-h{flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums}
+  .shift-money{
+    flex:0 0 auto;
+    color:var(--muted);
+    font-size:.92em;
+    font-variant-numeric:tabular-nums;
+  }
+  .shift-del{
+    flex:0 0 auto;
+    width:28px;height:28px;
+    display:grid;place-items:center;
+    margin-right:3px;
+    padding:0;
+    border:0;border-radius:50%;
+    background:transparent;
+    color:var(--muted);
+    font:inherit;font-size:12px;line-height:1;
+    cursor:pointer;
+  }
+  .shift-del:hover{background:var(--track);color:#e5484d}
+  .shift-sum{
+    margin:-2px 2px 0;
+    text-align:right;
+    font-size:clamp(9px,1.35vmin,11px);
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .shift-sum[hidden]{display:none}
+  .shift-sum b{color:var(--text);font-weight:650}
+
+  .quick{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+  .qbtn{
+    height:28px;
+    padding:0 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;font-size:12px;font-weight:650;
+    cursor:pointer;
+  }
+  .qbtn:hover{border-color:var(--muted)}
+  .qbtn:active{transform:scale(.95)}
+  .qbtn.hint{border-style:dashed;color:var(--muted);margin-left:auto}
+  .qbtn[disabled]{opacity:.38;pointer-events:none}
+  .save[disabled]{opacity:.45;pointer-events:none}
+
+  /* ---------- ставка в настройках ---------- */
+  .job-bot{display:flex;align-items:center;gap:7px}
+  .job-bot .swatches{flex:1 1 auto;min-width:0}
+  .pay{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    flex:0 0 auto;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .rate{
+    width:58px;
+    height:28px;
+    padding:0 5px;
+    border:1px solid transparent;
+    border-radius:8px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;
+    font-size:12px;
+    font-weight:650;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    -moz-appearance:textfield;
+  }
+  .rate:hover{border-color:var(--line)}
+  .rate:focus{outline:none;border-color:var(--muted);background:var(--bg)}
+  .rate::-webkit-outer-spin-button,
+  .rate::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  /* ---------- норма недели ---------- */
+  .norm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 2px}
+  .norm-ctl{display:flex;align-items:center;gap:4px}
+  .step.sm{width:32px;height:32px;border-radius:9px;font-size:15px}
+  .hours.sm{width:52px;height:32px;font-size:14px}
+
+  /* ---------- резервная копия ---------- */
+  .data-row{display:flex;flex-wrap:wrap;gap:6px}
+
+  /* ---------- статистика ---------- */
+  .stats-view{
+    display:none;
+    flex-direction:column;
+    gap:9px;
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .stats-lead{
+    margin:0;
+    text-align:center;
+    font-size:clamp(10px,1.4vmin,11px);
+    color:var(--muted);
+  }
+  .bars{
+    display:flex;
+    align-items:flex-end;
+    gap:4px;
+    height:104px;
+    padding:0 2px;
+  }
+  .bar{
+    flex:1 1 0;
+    min-width:0;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    gap:2px;
+  }
+  .bar-body{
+    flex:1 1 auto;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    width:100%;
+  }
+  .bar-fill{
+    width:100%;
+    max-width:22px;
+    min-height:2px;
+    border-radius:4px 4px 2px 2px;
+    background:var(--muted);
+    opacity:.38;
+  }
+  .bar.now .bar-fill{background:var(--text);opacity:1}
+  .bar-val{
+    text-align:center;
+    font-size:9px;
+    font-weight:700;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .bar-lab{
+    text-align:center;
+    font-size:9px;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .stat-cell{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:8px 9px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--bg);
+  }
+  .stat-cell b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat-cell span{font-size:10px;line-height:1.2;color:var(--muted)}
+
   /* фокус: у календаря скругление поменьше, чем у «таблеток» */
   .day:focus-visible,.step:focus-visible,.save:focus-visible,.nav:focus-visible,
   .job-chip:focus-visible,.sw:focus-visible,.add-job:focus-visible,.link:focus-visible,
-  .job-del:focus-visible{
+  .job-del:focus-visible,.shift-main:focus-visible,.shift-del:focus-visible,
+  .qbtn:focus-visible,.rate:focus-visible{
     outline:2px solid var(--start);
     outline-offset:2px;
     border-radius:14px;
@@ -819,6 +1088,8 @@
         Календарь
       </button>
 
+      <button id="markToday" class="reset" type="button">＋ Сегодня</button>
+
       <label class="switch">
         <input type="checkbox" id="swapToggle" role="switch" aria-label="Поменять местами начало и конец">
         <span class="track"><span class="thumb"></span></span>
@@ -855,16 +1126,53 @@
 
     <p class="cal-total" id="calTotal">Пока ничего не записано</p>
 
+    <div class="cal-week-sum" id="calWeek" hidden>
+      <div class="wsum-line">
+        <span id="calWeekText"></span>
+        <b id="calWeekTail"></b>
+      </div>
+      <div class="wbar"><span id="calWeekFill"></span></div>
+    </div>
+
     <div class="cal-foot">
       <div class="cal-break" id="calBreak"></div>
-      <button class="link" id="calJobsBtn" type="button">Места работы</button>
+      <div class="cal-links">
+        <button class="link" id="calStatsBtn" type="button">Статистика</button>
+        <button class="link" id="calJobsBtn" type="button">Настройки</button>
+      </div>
     </div>
 
     <div class="jobs-view" id="jobsView">
       <div class="jobs-list" id="jobsList"></div>
       <button class="add-job" id="jobAdd" type="button">+ Добавить место работы</button>
       <p class="jobs-hint" id="jobsHint">До трёх мест. Цвет рамки в календаре подскажет, где вы работали.</p>
+      <div class="norm-row">
+        <span class="edit-label">Норма в неделю</span>
+        <div class="norm-ctl">
+          <button class="step sm" id="normMinus" type="button" aria-label="Минус час нормы">−</button>
+          <input class="hours sm" id="normInput" type="number" inputmode="numeric"
+                 min="0" max="168" step="1" aria-label="Норма часов в неделю">
+          <span class="unit" aria-hidden="true">ч</span>
+          <button class="step sm" id="normPlus" type="button" aria-label="Плюс час нормы">+</button>
+        </div>
+      </div>
+      <div class="data-row">
+        <button class="ghost" id="exportJson" type="button">Скачать JSON</button>
+        <button class="ghost" id="exportCsv" type="button">Скачать CSV</button>
+        <button class="ghost" id="importBtn" type="button">Загрузить файл</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="jobs-hint">Резервная копия для другого устройства: JSON можно загрузить обратно.</p>
       <button class="save jobs-done" id="jobsDone" type="button">Готово</button>
+    </div>
+
+    <div class="stats-view" id="statsView">
+      <p class="stats-lead">Последние 8 недель</p>
+      <div class="bars" id="statBars"></div>
+      <p class="stats-lead" id="statsMonth"></p>
+      <div class="stat-grid" id="statCards"></div>
+      <div class="cal-break" id="statsJobs"></div>
+      <button class="save jobs-done" id="statsDone" type="button">Готово</button>
     </div>
 
     <div class="cal-edit" id="calEdit">
@@ -872,6 +1180,9 @@
         <span id="calEditDate">Сегодня</span>
         <button class="nav close" id="calEditClose" type="button" aria-label="Закрыть ввод часов">✕</button>
       </div>
+
+      <div class="cal-shifts" id="calShifts"></div>
+      <p class="shift-sum" id="calShiftSum" hidden></p>
 
       <div class="edit-jobs">
         <span class="edit-label">Место работы</span>
@@ -885,12 +1196,19 @@
                aria-label="Сколько часов отработано за этот день">
         <span class="unit" aria-hidden="true">ч</span>
         <button class="step" id="calPlus" type="button" aria-label="Плюс полчаса">+</button>
-        <button class="save" id="calSave" type="button">Сохранить</button>
+        <button class="save" id="calSave" type="button">Добавить</button>
+      </div>
+
+      <div class="quick" id="calQuick">
+        <button class="qbtn" type="button" data-h="8">8 ч</button>
+        <button class="qbtn" type="button" data-h="6">6 ч</button>
+        <button class="qbtn" type="button" data-h="4">4 ч</button>
+        <button class="qbtn hint" id="calYesterday" type="button">Как вчера</button>
       </div>
 
       <div class="edit-actions">
         <button class="ghost" id="calFromClock" type="button" hidden>Взять с циферблата</button>
-        <button class="ghost danger" id="calDelete" type="button" hidden>Удалить</button>
+        <button class="ghost danger" id="calDelete" type="button" hidden>Удалить день</button>
       </div>
     </div>
   </section>
@@ -1286,11 +1604,29 @@
 
   // ---------- календарь рабочих часов ----------
   const CAL_KEY = 'clock-work-hours';
+  const JOBS_KEY = 'clock-jobs';
+  const LAST_JOB_KEY = 'clock-last-job';
+  const LAST_HOURS_KEY = 'clock-last-hours';
+  const NORM_KEY = 'clock-week-norm';
+
+  const MAX_JOBS = 3;
+  const MAX_SHIFTS = 6;
+  const DEFAULT_NORM = 40;
+  const NEUTRAL = '#8e8e93';
+
   const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь',
                   'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
   const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня',
                       'июля','августа','сентября','октября','ноября','декабря'];
+  const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
   const WEEKDAYS = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+
+  const PALETTE = ['#ff9f0a','#30d158','#0a84ff','#bf5af2','#ff375f','#ffd60a','#64d2ff','#ac8e68'];
+  const COLOR_NAMES = {
+    '#ff9f0a': 'оранжевый', '#30d158': 'зелёный', '#0a84ff': 'синий',
+    '#bf5af2': 'фиолетовый', '#ff375f': 'розовый', '#ffd60a': 'жёлтый',
+    '#64d2ff': 'голубой', '#ac8e68': 'коричневый'
+  };
 
   const calSheet = document.getElementById('calSheet');
   const calTitle = document.getElementById('calTitle');
@@ -1307,16 +1643,6 @@
   const calPrev = document.getElementById('calPrev');
   const calNext = document.getElementById('calNext');
 
-  const JOBS_KEY = 'clock-jobs';
-  const LAST_JOB_KEY = 'clock-last-job';
-  const MAX_JOBS = 3;
-  const PALETTE = ['#ff9f0a','#30d158','#0a84ff','#bf5af2','#ff375f','#ffd60a','#64d2ff','#ac8e68'];
-  const COLOR_NAMES = {
-    '#ff9f0a': 'оранжевый', '#30d158': 'зелёный', '#0a84ff': 'синий',
-    '#bf5af2': 'фиолетовый', '#ff375f': 'розовый', '#ffd60a': 'жёлтый',
-    '#64d2ff': 'голубой', '#ac8e68': 'коричневый'
-  };
-
   const calSection = document.querySelector('.cal');
   const jobsView = document.getElementById('jobsView');
   const jobsList = document.getElementById('jobsList');
@@ -1326,39 +1652,80 @@
   const jobsBack = document.getElementById('jobsBack');
   const calJobs = document.getElementById('calJobs');
   const calJobsBtn = document.getElementById('calJobsBtn');
+  const calStatsBtn = document.getElementById('calStatsBtn');
   const calBreak = document.getElementById('calBreak');
+  const calWeek = document.getElementById('calWeek');
+  const calWeekText = document.getElementById('calWeekText');
+  const calWeekTail = document.getElementById('calWeekTail');
+  const calWeekFill = document.getElementById('calWeekFill');
+  const calShifts = document.getElementById('calShifts');
+  const calShiftSum = document.getElementById('calShiftSum');
+  const calQuick = document.getElementById('calQuick');
+  const calYesterday = document.getElementById('calYesterday');
+
+  const statsView = document.getElementById('statsView');
+  const statBars = document.getElementById('statBars');
+  const statCards = document.getElementById('statCards');
+  const statsMonth = document.getElementById('statsMonth');
+  const statsJobs = document.getElementById('statsJobs');
+  const statsDone = document.getElementById('statsDone');
+
+  const normInput = document.getElementById('normInput');
+  const normMinus = document.getElementById('normMinus');
+  const normPlus = document.getElementById('normPlus');
+  const exportJsonBtn = document.getElementById('exportJson');
+  const exportCsvBtn = document.getElementById('exportCsv');
+  const importBtn = document.getElementById('importBtn');
+  const importFile = document.getElementById('importFile');
+
+  const markToday = document.getElementById('markToday');
+
+  const pad2 = (n) => (n < 10 ? '0' : '') + n;
+  const isoKey = (y, m, d) => y + '-' + pad2(m + 1) + '-' + pad2(d);
+  const round2 = (n) => Math.round(n * 100) / 100;
 
   let jobs = loadJobs();
   let work = loadWork();
   let lastJob = loadLastJob();
-  let inJobsView = false;
+  let lastHours = loadLastHours();
+  let weekNorm = loadNorm();
+  let viewName = 'cal';
   let calJob = null;
+  let calEditId = -1;
   let calYear = 0, calMonth = 0, calReady = false;
   let calSelected = null;
   let calLastFocus = null;
   let dayEls = new Map();
 
-  const pad2 = (n) => (n < 10 ? '0' : '') + n;
-  const isoKey = (y, m, d) => y + '-' + pad2(m + 1) + '-' + pad2(d);
   function makeId() { return 'j' + Math.random().toString(36).slice(2, 8); }
+  function el(tag, cls) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  function sanitizeJobs(arr) {
+    const out = [];
+    if (!Array.isArray(arr)) return out;
+    for (let i = 0; i < arr.length; i++) {
+      const j = arr[i];
+      if (!j || typeof j !== 'object') continue;
+      const name = typeof j.name === 'string' ? j.name.trim().slice(0, 20) : '';
+      const color = typeof j.color === 'string' && /^#[0-9a-f]{6}$/i.test(j.color)
+        ? j.color : PALETTE[out.length % PALETTE.length];
+      let rate = Number(j.rate);
+      rate = isFinite(rate) && rate > 0 ? Math.min(100000, Math.round(rate)) : null;
+      out.push({ id: j.id ? String(j.id) : makeId(), name: name || 'Работа', color: color, rate: rate });
+      if (out.length === MAX_JOBS) break;
+    }
+    return out;
+  }
 
   function loadJobs() {
-    const out = [];
     try {
       const raw = localStorage.getItem(JOBS_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(arr)) {
-        for (const j of arr) {
-          if (!j || typeof j !== 'object') continue;
-          const name = typeof j.name === 'string' ? j.name.trim().slice(0, 20) : '';
-          const color = typeof j.color === 'string' && /^#[0-9a-f]{6}$/i.test(j.color)
-            ? j.color : PALETTE[out.length % PALETTE.length];
-          out.push({ id: j.id ? String(j.id) : makeId(), name: name || 'Работа', color });
-          if (out.length === MAX_JOBS) break;
-        }
-      }
-    } catch (err) {}
-    return out;
+      return raw ? sanitizeJobs(JSON.parse(raw)) : [];
+    } catch (err) { return []; }
   }
 
   function loadLastJob() {
@@ -1368,51 +1735,98 @@
     } catch (err) { return null; }
   }
 
-  // старый формат: "2026-12-05": 8 → новый: { hours: 8, job: null }
-  function loadWork() {
-    const out = {};
+  function loadLastHours() {
     try {
-      const raw = localStorage.getItem(CAL_KEY);
-      const obj = raw ? JSON.parse(raw) : null;
-      if (!obj || typeof obj !== 'object') return out;
-      for (const key in obj) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
-        const val = obj[key];
-        let hours = 0, job = null;
-        if (typeof val === 'number') {
-          hours = val;
-        } else if (val && typeof val === 'object') {
-          hours = Number(val.hours);
-          job = typeof val.job === 'string' ? val.job : null;
-        }
-        if (!isFinite(hours) || hours <= 0) continue;
-        out[key] = {
-          hours: Math.min(24, Math.round(hours * 100) / 100),
-          job: job
-        };
+      const n = Number(localStorage.getItem(LAST_HOURS_KEY));
+      return isFinite(n) && n > 0 && n <= 24 ? n : 8;
+    } catch (err) { return 8; }
+  }
+
+  function normValue(n) {
+    const v = Number(n);
+    if (!isFinite(v) || v < 0) return DEFAULT_NORM;
+    return Math.min(168, Math.round(v));
+  }
+
+  function loadNorm() {
+    try {
+      const raw = localStorage.getItem(NORM_KEY);
+      return raw == null ? DEFAULT_NORM : normValue(raw);
+    } catch (err) { return DEFAULT_NORM; }
+  }
+
+  // одна дата → список смен: [{ h, job }]
+  function readDay(val) {
+    const list = [];
+    function push(h, job) {
+      h = Number(h);
+      if (!isFinite(h) || h <= 0) return;
+      list.push({ h: Math.min(24, round2(h)), job: typeof job === 'string' ? job : null });
+    }
+    if (typeof val === 'number') {
+      push(val, null);
+    } else if (Array.isArray(val)) {
+      for (let i = 0; i < val.length; i++) {
+        const x = val[i];
+        if (typeof x === 'number') push(x, null);
+        else if (x && typeof x === 'object') push(x.h != null ? x.h : x.hours, x.job);
       }
-    } catch (err) {}
+    } else if (val && typeof val === 'object') {
+      push(val.hours != null ? val.hours : val.h, val.job);
+    }
+    return list.slice(0, MAX_SHIFTS);
+  }
+
+  function sanitizeWork(obj) {
+    const out = {};
+    if (!obj || typeof obj !== 'object') return out;
+    for (const key in obj) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+      const list = readDay(obj[key]);
+      if (list.length) out[key] = list;
+    }
     return out;
   }
 
-  function saveWork() {
-    try { localStorage.setItem(CAL_KEY, JSON.stringify(work)); } catch (err) {}
+  function loadWork() {
+    try {
+      const raw = localStorage.getItem(CAL_KEY);
+      return raw ? sanitizeWork(JSON.parse(raw)) : {};
+    } catch (err) { return {}; }
   }
 
-  function saveJobs() {
-    try { localStorage.setItem(JOBS_KEY, JSON.stringify(jobs)); } catch (err) {}
-  }
-
+  function saveWork() { try { localStorage.setItem(CAL_KEY, JSON.stringify(work)); } catch (err) {} }
+  function saveJobs() { try { localStorage.setItem(JOBS_KEY, JSON.stringify(jobs)); } catch (err) {} }
+  function saveNorm() { try { localStorage.setItem(NORM_KEY, String(weekNorm)); } catch (err) {} }
   function saveLastJob() {
     try {
       if (lastJob) localStorage.setItem(LAST_JOB_KEY, lastJob);
       else localStorage.removeItem(LAST_JOB_KEY);
     } catch (err) {}
   }
+  function saveLastHours() {
+    try { localStorage.setItem(LAST_HOURS_KEY, String(lastHours)); } catch (err) {}
+  }
 
   function jobById(id) {
     for (let i = 0; i < jobs.length; i++) if (jobs[i].id === id) return jobs[i];
     return null;
+  }
+  function jobOf(entry) { return entry && entry.job ? jobById(entry.job) : null; }
+
+  function dayTotal(list) {
+    let s = 0;
+    if (list) for (let i = 0; i < list.length; i++) s += list[i].h;
+    return round2(s);
+  }
+  function shiftMoney(entry) {
+    const j = jobOf(entry);
+    return j && j.rate ? Math.round(entry.h * j.rate) : 0;
+  }
+  function dayMoney(list) {
+    let s = 0;
+    if (list) for (let i = 0; i < list.length; i++) s += shiftMoney(list[i]);
+    return Math.round(s);
   }
 
   // "#ff9f0a" + 0.14 → "rgba(255,159,10,.14)"
@@ -1422,13 +1836,23 @@
   }
 
   // 8 → «8», 8.5 → «8,5»
-  function fmtH(n) {
-    return String(Math.round(n * 100) / 100).replace('.', ',');
-  }
+  function fmtH(n) { return String(round2(n)).replace('.', ','); }
 
   function hoursWord(n) {
     if (!Number.isInteger(n)) return 'часа';
     return plural(n, 'час', 'часа', 'часов');
+  }
+
+  function fmtMoney(n) {
+    const v = Math.round(n);
+    if (!v) return '';
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
+  }
+
+  function startOfWeek(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
   }
 
   function readHours() {
@@ -1439,16 +1863,39 @@
     return Math.min(24, Math.round(n * 4) / 4);   // шаг 15 минут
   }
 
+  function todayKey() {
+    const now = new Date();
+    return isoKey(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  // делим рамку и заливку дня по часам каждой смены
+  function gradientsFor(list) {
+    const total = dayTotal(list) || 1;
+    let acc = 0;
+    const ring = [], tint = [];
+    list.forEach(function (e) {
+      const j = jobOf(e);
+      const c = j ? j.color : NEUTRAL;
+      const a = Math.min(100, Math.round(acc / total * 1000) / 10);
+      acc += e.h;
+      const b = Math.min(100, Math.round(acc / total * 1000) / 10);
+      ring.push(c + ' ' + a + '% ' + b + '%');
+      tint.push(tintOf(c, 0.14) + ' ' + a + '% ' + b + '%');
+    });
+    return {
+      ring: 'conic-gradient(from -90deg, ' + ring.join(',') + ')',
+      tint: 'linear-gradient(90deg, ' + tint.join(',') + ')'
+    };
+  }
+
   function renderCalendar() {
-    if (!inJobsView) calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
+    if (viewName === 'cal') calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
 
     const first = new Date(calYear, calMonth, 1);
     const lead = (first.getDay() + 6) % 7;                 // 0 = понедельник
     const daysIn = new Date(calYear, calMonth + 1, 0).getDate();
     const cells = Math.ceil((lead + daysIn) / 7) * 7;
-
-    const now = new Date();
-    const todayKey = isoKey(now.getFullYear(), now.getMonth(), now.getDate());
+    const today = todayKey();
 
     calGrid.textContent = '';
     dayEls = new Map();
@@ -1464,24 +1911,31 @@
       }
 
       const key = isoKey(calYear, calMonth, dayNum);
-      const entry = work[key];
-      const hours = entry ? entry.hours : 0;
-      const job = entry && entry.job ? jobById(entry.job) : null;
+      const list = work[key] || [];
+      const total = dayTotal(list);
+      const withJob = list.filter(function (e) { return jobOf(e); });
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'day';
-      if (hours) btn.classList.add('has');
-      if (key === todayKey) btn.classList.add('today');
+      if (total) btn.classList.add('has');
+      if (key === today) btn.classList.add('today');
       if (key === calSelected) btn.classList.add('sel');
       if (i % 7 >= 5) btn.classList.add('weekend');
 
-      if (job) {
+      if (withJob.length) {
         btn.classList.add('has-job');
-        btn.style.setProperty('--ring', job.color);
-        btn.style.setProperty('--tint', tintOf(job.color, 0.13));
-        const ring = document.createElement('span');
-        ring.className = 'job-ring';
+        const ring = el('span', 'job-ring');
+        if (list.length === 1) {
+          const job = jobOf(list[0]);
+          btn.style.setProperty('--ring', job.color);
+          btn.style.setProperty('--tint', tintOf(job.color, 0.13));
+        } else {
+          const g = gradientsFor(list);
+          btn.style.setProperty('--ring', g.ring);
+          btn.style.setProperty('--tint', g.tint);
+          ring.className += ' grad';
+        }
         btn.appendChild(ring);
       }
 
@@ -1490,39 +1944,55 @@
       dn.textContent = dayNum;
       btn.appendChild(dn);
 
-      if (hours) {
+      if (total) {
         const dh = document.createElement('span');
         dh.className = 'dh';
-        dh.textContent = fmtH(hours) + ' ч';
+        dh.textContent = fmtH(total) + ' ч';
         btn.appendChild(dh);
       }
 
-      btn.setAttribute('aria-label',
-        dayNum + ' ' + MONTHS_GEN[calMonth] +
-        (hours ? ', ' + fmtH(hours) + ' ' + hoursWord(hours) : ', пусто') +
-        (job ? ', ' + job.name : ''));
+      let aria = dayNum + ' ' + MONTHS_GEN[calMonth];
+      if (total) {
+        aria += ', ' + fmtH(total) + ' ' + hoursWord(total);
+        const parts = list.map(function (e) {
+          const j = jobOf(e);
+          return (j ? j.name + ' ' : '') + fmtH(e.h) + ' ч';
+        });
+        if (parts.length) aria += ': ' + parts.join(', ');
+      } else {
+        aria += ', пусто';
+      }
+      btn.setAttribute('aria-label', aria);
 
       btn.addEventListener('click', function () { openEditor(key); });
       calGrid.appendChild(btn);
       dayEls.set(key, btn);
     }
 
-    let sum = 0, count = 0;
+    let sum = 0, count = 0, money = 0, untagged = 0;
     const byJob = new Map();
     for (let d = 1; d <= daysIn; d++) {
-      const entry = work[isoKey(calYear, calMonth, d)];
-      if (!entry) continue;
-      sum += entry.hours;
+      const list = work[isoKey(calYear, calMonth, d)];
+      if (!list) continue;
+      const t = dayTotal(list);
+      if (!t) continue;
+      sum += t;
       count++;
-      if (entry.job) byJob.set(entry.job, (byJob.get(entry.job) || 0) + entry.hours);
+      money += dayMoney(list);
+      list.forEach(function (e) {
+        if (jobOf(e)) byJob.set(e.job, (byJob.get(e.job) || 0) + e.h);
+        else untagged += e.h;
+      });
     }
-    sum = Math.round(sum * 100) / 100;
+    sum = round2(sum);
+    untagged = round2(untagged);
 
     calTotal.textContent = count
-      ? fmtH(sum) + ' ' + hoursWord(sum) + ' · ' + count + ' ' + plural(count, 'день', 'дня', 'дней')
+      ? fmtH(sum) + ' ' + hoursWord(sum) + ' · ' + count + ' ' +
+        plural(count, 'день', 'дня', 'дней') + (money ? ' · ' + fmtMoney(money) : '')
       : 'Пока ничего не записано';
 
-    // сколько часов пришлось на каждое место работы
+    // часы и заработок по каждому месту работы
     calBreak.textContent = '';
     jobs.forEach(function (job) {
       const v = byJob.get(job.id);
@@ -1531,42 +2001,152 @@
       const dot = document.createElement('i');
       dot.style.setProperty('--jc', job.color);
       item.appendChild(dot);
-      item.appendChild(document.createTextNode(job.name + ' ' + fmtH(Math.round(v * 100) / 100) + ' ч'));
+      const m = job.rate ? Math.round(v * job.rate) : 0;
+      item.appendChild(document.createTextNode(
+        job.name + ' ' + fmtH(round2(v)) + ' ч' + (m ? ' · ' + fmtMoney(m) : '')
+      ));
       calBreak.appendChild(item);
     });
+    if (untagged) {
+      const item = document.createElement('span');
+      const dot = document.createElement('i');
+      dot.style.setProperty('--jc', NEUTRAL);
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode('Без места ' + fmtH(untagged) + ' ч'));
+      calBreak.appendChild(item);
+    }
+
+    renderWeek();
+  }
+
+  function renderWeek() {
+    const now = new Date();
+    if (calYear !== now.getFullYear() || calMonth !== now.getMonth()) {
+      calWeek.hidden = true;
+      return;
+    }
+
+    const mon = startOfWeek(now);
+    const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+    let sum = 0, days = 0;
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      const t = dayTotal(work[isoKey(d.getFullYear(), d.getMonth(), d.getDate())]);
+      if (t) { sum += t; days++; }
+    }
+    sum = round2(sum);
+
+    calWeek.hidden = false;
+    calWeekText.textContent = 'Неделя ' + mon.getDate() + '–' + sun.getDate() + ' ' +
+      MONTHS_SHORT[sun.getMonth()] + ' · ' + fmtH(sum) + ' ч' +
+      (weekNorm > 0 ? ' из ' + weekNorm : '') +
+      (days ? ' · ' + days + ' ' + plural(days, 'день', 'дня', 'дней') : '');
+
+    if (weekNorm > 0) {
+      const left = round2(weekNorm - sum);
+      calWeekTail.textContent = left > 0
+        ? 'осталось ' + fmtH(left) + ' ч'
+        : left < 0 ? 'переработка ' + fmtH(-left) + ' ч' : 'ровно норма';
+      calWeekTail.classList.toggle('over', left < 0);
+      calWeekFill.style.width = Math.min(100, Math.round(sum / weekNorm * 100)) + '%';
+      calWeekFill.classList.toggle('over', sum > weekNorm);
+    } else {
+      calWeekTail.textContent = '';
+      calWeekFill.style.width = days ? '100%' : '0%';
+      calWeekFill.classList.remove('over');
+    }
   }
 
   function openEditor(key) {
     calSelected = key;
+    calEditId = -1;
+
     const parts = key.split('-');
     const y = Number(parts[0]), m = Number(parts[1]) - 1, d = Number(parts[2]);
     const wd = new Date(y, m, d).getDay();
 
     calEditDate.textContent = d + ' ' + MONTHS_GEN[m] + ', ' + WEEKDAYS[wd];
+    calInput.value = '';
 
-    const entry = work[key];
-    calInput.value = entry ? String(entry.hours) : '';
-    calDelete.hidden = entry == null;
-
-    // место работы: из записи, иначе последнее использованное, иначе первое
-    if (entry && entry.job && jobById(entry.job)) calJob = entry.job;
+    const list = work[key] || [];
+    if (list.length && list[0].job && jobById(list[0].job)) calJob = list[0].job;
     else if (lastJob && jobById(lastJob)) calJob = lastJob;
     else calJob = jobs.length ? jobs[0].id : null;
 
-    renderJobChips();
+    renderEditor();
+    calEdit.classList.add('show');
+    calSection.classList.add('editing');
+    renderCalendar();
+
+    if (window.matchMedia('(pointer:fine)').matches) {
+      calInput.focus();
+      calInput.select();
+    }
+  }
+
+  function renderEditor() {
+    const list = calSelected ? (work[calSelected] || []) : [];
+
+    calShifts.textContent = '';
+    list.forEach(function (e, i) {
+      const j = jobOf(e);
+
+      const row = el('div', 'shift' + (i === calEditId ? ' on' : ''));
+      row.style.setProperty('--jc', j ? j.color : NEUTRAL);
+
+      const main = el('button', 'shift-main');
+      main.type = 'button';
+      main.setAttribute('aria-label', 'Изменить смену: ' + (j ? j.name : 'без места работы') + ', ' + fmtH(e.h) + ' ч');
+
+      const dot = el('span', 'jd');
+      const name = el('span', 'shift-name');
+      name.textContent = j ? j.name : 'Без места работы';
+      const hrs = el('span', 'shift-h');
+      hrs.textContent = fmtH(e.h) + ' ч';
+
+      main.appendChild(dot);
+      main.appendChild(name);
+      main.appendChild(hrs);
+
+      const money = shiftMoney(e);
+      if (money) {
+        const mEl = el('span', 'shift-money');
+        mEl.textContent = fmtMoney(money);
+        main.appendChild(mEl);
+      }
+      main.addEventListener('click', function () { editShift(i); });
+
+      const del = el('button', 'shift-del');
+      del.type = 'button';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', 'Удалить смену: ' + (j ? j.name : 'без места работы') + ', ' + fmtH(e.h) + ' ч');
+      del.addEventListener('click', function () { removeShift(i); });
+
+      row.appendChild(main);
+      row.appendChild(del);
+      calShifts.appendChild(row);
+    });
+
+    if (list.length) {
+      const total = dayTotal(list);
+      const money = dayMoney(list);
+      calShiftSum.hidden = false;
+      calShiftSum.textContent = 'За день: ' + fmtH(total) + ' ' + hoursWord(total) +
+        (money ? ' · ' + fmtMoney(money) : '');
+    } else {
+      calShiftSum.hidden = true;
+    }
+
+    calSave.textContent = calEditId >= 0 ? 'Сохранить' : 'Добавить';
+    calDelete.hidden = list.length === 0;
+    calYesterday.disabled = !prevFilledKey(calSelected);
 
     const diff = diffMinutes();
     calFromClock.hidden = diff <= 0;
     if (diff > 0) calFromClock.textContent = 'Взять ' + fmtH(diff / 60) + ' ч с циферблата';
 
-    calEdit.classList.add('show');
-    renderCalendar();
-
-    const fine = window.matchMedia('(pointer:fine)').matches;
-    if (fine) {
-      calInput.focus();
-      calInput.select();
-    }
+    renderJobChips();
   }
 
   function renderJobChips() {
@@ -1580,10 +2160,8 @@
       chip.style.setProperty('--jbg', tintOf(job.color, 0.16));
       chip.setAttribute('aria-pressed', job.id === calJob ? 'true' : 'false');
 
-      const dot = document.createElement('span');
-      dot.className = 'jd';
-      const name = document.createElement('span');
-      name.className = 'jn';
+      const dot = el('span', 'jd');
+      const name = el('span', 'jn');
       name.textContent = job.name;
 
       chip.appendChild(dot);
@@ -1609,49 +2187,152 @@
 
   function closeEditor() {
     calEdit.classList.remove('show');
+    calSection.classList.remove('editing');
+    calEditId = -1;
     calSelected = null;
-    if (calReady) renderCalendar();
+    if (calReady && viewName === 'cal') renderCalendar();
+  }
+
+  function editShift(i) {
+    const list = calSelected ? (work[calSelected] || []) : [];
+    const entry = list[i];
+    if (!entry) return;
+    calEditId = i;
+    calInput.value = String(entry.h);
+    calJob = entry.job || null;
+    renderEditor();
+    if (window.matchMedia('(pointer:fine)').matches) {
+      calInput.focus();
+      calInput.select();
+    }
+  }
+
+  function removeShift(i) {
+    if (!calSelected) return;
+    const key = calSelected;
+    const list = (work[key] || []).slice();
+    if (!list[i]) return;
+    list.splice(i, 1);
+
+    if (list.length) work[key] = list;
+    else delete work[key];
+
+    if (calEditId === i) { calEditId = -1; calInput.value = ''; }
+    else if (calEditId > i) calEditId--;
+
+    saveWork();
+    renderEditor();
+    renderCalendar();
+    updateTodayBtn();
   }
 
   function saveEntry() {
     if (!calSelected) return;
-    const key = calSelected;
     const n = readHours();
 
     if (n === null || n === 0) {
-      delete work[key];
-    } else {
-      work[key] = { hours: n, job: calJob || null };
-      if (calJob) {
-        lastJob = calJob;
-        saveLastJob();
-      }
+      if (calEditId >= 0) removeShift(calEditId);
+      return;
     }
 
-    saveWork();
-    closeEditor();
-    const el = dayEls.get(key);
-    if (el) el.focus();
-  }
-
-  function deleteEntry() {
-    if (!calSelected) return;
     const key = calSelected;
-    delete work[key];
+    const list = (work[key] || []).slice();
+
+    if (calEditId >= 0 && list[calEditId]) {
+      list[calEditId] = { h: n, job: calJob || null };
+    } else {
+      if (list.length >= MAX_SHIFTS) return;
+      list.push({ h: n, job: calJob || null });
+    }
+
+    work[key] = list;
+    if (calJob) { lastJob = calJob; saveLastJob(); }
+    lastHours = n;
+    saveLastHours();
     saveWork();
-    closeEditor();
-    const el = dayEls.get(key);
-    if (el) el.focus();
+
+    calEditId = -1;
+    calInput.value = '';
+    renderEditor();
+    renderCalendar();
+    updateTodayBtn();
+
+    if (window.matchMedia('(pointer:fine)').matches) calInput.focus();
+    else calInput.blur();
   }
 
-  // ---------- места работы ----------
-  function openJobs() {
-    inJobsView = true;
-    calSection.classList.add('view-jobs');
-    calTitle.textContent = 'Места работы';
-    jobsBack.hidden = false;
-    renderJobs();
+  function deleteDay() {
+    if (!calSelected) return;
+    const list = work[calSelected] || [];
+    if (!list.length) return;
+    if (!window.confirm('Удалить все смены за этот день?')) return;
+    delete work[calSelected];
+    calEditId = -1;
+    calInput.value = '';
+    saveWork();
+    renderEditor();
+    renderCalendar();
+    updateTodayBtn();
+  }
 
+  function prevFilledKey(key) {
+    if (!key) return null;
+    const parts = key.split('-');
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    for (let i = 1; i <= 366; i++) {
+      d.setDate(d.getDate() - 1);
+      const k = isoKey(d.getFullYear(), d.getMonth(), d.getDate());
+      if (work[k] && work[k].length) return k;
+    }
+    return null;
+  }
+
+  function copyYesterday() {
+    if (!calSelected) return;
+    const prev = prevFilledKey(calSelected);
+    if (!prev) return;
+
+    const cur = work[calSelected] || [];
+    if (cur.length && !window.confirm('Заменить записи этого дня сменами за ' + prev.slice(8, 10).replace(/^0/, '') + ' числа?')) {
+      return;
+    }
+
+    work[calSelected] = work[prev].map(function (e) { return { h: e.h, job: e.job }; });
+    const last = work[calSelected][work[calSelected].length - 1];
+    if (last && last.job && jobById(last.job)) { lastJob = last.job; saveLastJob(); }
+    calEditId = -1;
+    calInput.value = '';
+    saveWork();
+    renderEditor();
+    renderCalendar();
+    updateTodayBtn();
+  }
+
+  // ---------- представления: календарь / настройки / статистика ----------
+  function setView(v) {
+    viewName = v;
+    calSection.classList.toggle('view-jobs', v === 'jobs');
+    calSection.classList.toggle('view-stats', v === 'stats');
+    jobsBack.hidden = v === 'cal';
+
+    if (v === 'cal') {
+      calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
+      renderCalendar();
+      if (calEdit.classList.contains('show')) renderEditor();
+    } else if (v === 'jobs') {
+      calTitle.textContent = 'Настройки';
+      renderJobs();
+      renderNorm();
+      renderJobChips();
+    } else {
+      calTitle.textContent = 'Статистика';
+      renderStats();
+      renderCalendar();
+    }
+  }
+
+  function openJobs() {
+    setView('jobs');
     requestAnimationFrame(function () {
       const fine = window.matchMedia('(pointer:fine)').matches;
       const first = jobs.length ? jobsList.querySelector('.job-name') : null;
@@ -1660,29 +2341,34 @@
     });
   }
 
-  function closeJobs() {
-    inJobsView = false;
-    calSection.classList.remove('view-jobs');
-    jobsBack.hidden = true;
-    calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
-    renderCalendar();
-    if (calEdit.classList.contains('show')) renderJobChips();
-    calJobsBtn.focus();
+  function closeView() {
+    setView('cal');
+    if (calEdit.classList.contains('show')) calEditClose.focus();
+    else calJobsBtn.focus();
+  }
+
+  function renderNorm() {
+    normInput.value = String(weekNorm);
+  }
+
+  function applyNorm(v) {
+    weekNorm = normValue(v);
+    saveNorm();
+    normInput.value = String(weekNorm);
+    if (viewName === 'cal') renderCalendar();
+    else if (viewName === 'stats') renderStats();
   }
 
   function renderJobs() {
     jobsList.textContent = '';
 
     jobs.forEach(function (job, idx) {
-      const row = document.createElement('div');
-      row.className = 'job-row';
+      const row = el('div', 'job-row');
       row.style.setProperty('--jc', job.color);
 
-      const top = document.createElement('div');
-      top.className = 'job-top';
+      const top = el('div', 'job-top');
 
-      const dot = document.createElement('span');
-      dot.className = 'job-dot';
+      const dot = el('span', 'job-dot');
 
       const name = document.createElement('input');
       name.type = 'text';
@@ -1716,8 +2402,9 @@
       top.appendChild(name);
       top.appendChild(del);
 
-      const sw = document.createElement('div');
-      sw.className = 'swatches';
+      const bottom = el('div', 'job-bot');
+
+      const sw = el('div', 'swatches');
       PALETTE.forEach(function (color) {
         const on = color.toLowerCase() === job.color.toLowerCase();
         const b = document.createElement('button');
@@ -1743,8 +2430,38 @@
         sw.appendChild(b);
       });
 
+      const pay = el('label', 'pay');
+      const rate = document.createElement('input');
+      rate.type = 'number';
+      rate.className = 'rate';
+      rate.inputMode = 'numeric';
+      rate.min = '0';
+      rate.max = '100000';
+      rate.step = '10';
+      rate.placeholder = '—';
+      rate.value = job.rate ? String(job.rate) : '';
+      rate.setAttribute('aria-label', 'Ставка в час для «' + job.name + '», рублей');
+      function applyRate() {
+        const raw = rate.value.replace(',', '.').trim();
+        const n = Number(raw);
+        job.rate = raw !== '' && isFinite(n) && n > 0 ? Math.min(100000, Math.round(n)) : null;
+        saveJobs();
+        if (viewName === 'cal') renderCalendar();
+      }
+      rate.addEventListener('input', applyRate);
+      rate.addEventListener('change', function () {
+        applyRate();
+        rate.value = job.rate ? String(job.rate) : '';
+      });
+
+      pay.appendChild(rate);
+      pay.appendChild(document.createTextNode('\u00A0₽/ч'));
+
+      bottom.appendChild(sw);
+      bottom.appendChild(pay);
+
       row.appendChild(top);
-      row.appendChild(sw);
+      row.appendChild(bottom);
       jobsList.appendChild(row);
     });
 
@@ -1767,7 +2484,7 @@
     let n = 1;
     while (jobs.some(function (j) { return j.name === 'Работа ' + n; })) n++;
 
-    const job = { id: makeId(), name: 'Работа ' + n, color: color };
+    const job = { id: makeId(), name: 'Работа ' + n, color: color, rate: null };
     jobs.push(job);
     saveJobs();
 
@@ -1792,7 +2509,9 @@
     if (!job) return;
 
     let used = 0;
-    for (const k in work) if (work[k].job === id) used++;
+    for (const k in work) {
+      if (work[k].some(function (e) { return e.job === id; })) used++;
+    }
 
     if (used) {
       const ok = window.confirm(
@@ -1803,7 +2522,9 @@
     }
 
     jobs = jobs.filter(function (j) { return j.id !== id; });
-    for (const k in work) if (work[k].job === id) work[k].job = null;
+    for (const k in work) {
+      work[k].forEach(function (e) { if (e.job === id) e.job = null; });
+    }
     if (lastJob === id) { lastJob = null; saveLastJob(); }
     if (calJob === id) calJob = jobs.length ? jobs[0].id : null;
 
@@ -1812,22 +2533,251 @@
     renderJobs();
     renderJobChips();
     renderCalendar();
+    updateTodayBtn();
   }
 
-  function openCalendar() {
+  // ---------- статистика ----------
+  function renderStats() {
+    const now = new Date();
+    const mon = startOfWeek(now);
+    const weeks = [];
+
+    for (let i = 7; i >= 0; i--) {
+      const start = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - i * 7);
+      let sum = 0;
+      for (let d = 0; d < 7; d++) {
+        const x = new Date(start.getFullYear(), start.getMonth(), start.getDate() + d);
+        sum += dayTotal(work[isoKey(x.getFullYear(), x.getMonth(), x.getDate())]);
+      }
+      weeks.push({ start: start, sum: round2(sum) });
+    }
+
+    let max = 1;
+    weeks.forEach(function (w) { if (w.sum > max) max = w.sum; });
+
+    statBars.textContent = '';
+    weeks.forEach(function (w, i) {
+      const bar = el('div', 'bar' + (i === weeks.length - 1 ? ' now' : ''));
+      const body = el('div', 'bar-body');
+      const fill = el('span', 'bar-fill');
+      fill.style.height = w.sum ? Math.max(3, Math.round(w.sum / max * 100)) + '%' : '0%';
+      if (!w.sum) fill.style.opacity = '0.12';
+      body.appendChild(fill);
+      bar.appendChild(body);
+
+      const val = el('span', 'bar-val');
+      val.textContent = w.sum ? fmtH(w.sum) : '';
+
+      const lab = el('span', 'bar-lab');
+      lab.textContent = w.start.getDate() + '.' + pad2(w.start.getMonth() + 1);
+
+      bar.appendChild(val);
+      bar.appendChild(lab);
+      bar.setAttribute('aria-label',
+        'Неделя с ' + w.start.getDate() + ' ' + MONTHS_GEN[w.start.getMonth()] + ': ' +
+        (w.sum ? fmtH(w.sum) + ' ч' : 'нет записей'));
+      statBars.appendChild(bar);
+    });
+
+    const daysIn = new Date(calYear, calMonth + 1, 0).getDate();
+    let total = 0, days = 0, money = 0, untagged = 0;
+    let best = null;
+    const byJob = new Map();
+    const moneyByJob = new Map();
+
+    for (let d = 1; d <= daysIn; d++) {
+      const list = work[isoKey(calYear, calMonth, d)];
+      if (!list) continue;
+      const t = dayTotal(list);
+      if (!t) continue;
+      total += t;
+      days++;
+      money += dayMoney(list);
+      if (!best || t > best.h) best = { h: t, d: d };
+      list.forEach(function (e) {
+        if (!jobOf(e)) { untagged += e.h; return; }
+        byJob.set(e.job, (byJob.get(e.job) || 0) + e.h);
+        const j = jobOf(e);
+        if (j && j.rate) moneyByJob.set(e.job, (moneyByJob.get(e.job) || 0) + e.h * j.rate);
+      });
+    }
+    total = round2(total);
+    untagged = round2(untagged);
+
+    statsMonth.textContent = MONTHS[calMonth] + ' ' + calYear + (days ? '' : ' · записей нет');
+
+    statCards.textContent = '';
+    function card(value, label) {
+      const c = el('div', 'stat-cell');
+      const b = el('b');
+      b.textContent = value;
+      const s = el('span');
+      s.textContent = label;
+      c.appendChild(b);
+      c.appendChild(s);
+      statCards.appendChild(c);
+    }
+
+    if (days) {
+      card(fmtH(total) + ' ч', 'отработано за месяц');
+      card(String(days) + ' ' + plural(days, 'день', 'дня', 'дней'), 'с записями');
+      card(fmtH(Math.round(total / days * 10) / 10) + ' ч', 'средняя смена');
+      card(fmtH(best.h) + ' ч', 'самый длинный день — ' + best.d + ' ' + MONTHS_GEN[calMonth]);
+      if (money) card(fmtMoney(money), 'заработок за месяц');
+    } else {
+      card('0 ч', 'отработано за месяц');
+      card('0', 'дней с записями');
+    }
+
+    statsJobs.textContent = '';
+    function jobLine(color, text) {
+      const item = el('span');
+      const dot = el('i');
+      dot.style.setProperty('--jc', color);
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode(text));
+      statsJobs.appendChild(item);
+    }
+    jobs.forEach(function (job) {
+      const v = byJob.get(job.id);
+      if (!v) return;
+      const m = moneyByJob.get(job.id) || 0;
+      jobLine(job.color, job.name + ' ' + fmtH(round2(v)) + ' ч' + (m ? ' · ' + fmtMoney(Math.round(m)) : ''));
+    });
+    if (untagged) jobLine(NEUTRAL, 'Без места ' + fmtH(untagged) + ' ч');
+  }
+
+  // ---------- резервная копия ----------
+  function download(name, text, mime) {
+    try {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        a.remove();
+        URL.revokeObjectURL(url);
+      }, 1500);
+    } catch (err) {
+      window.alert('Не удалось сохранить файл.');
+    }
+  }
+
+  function exportJson() {
+    const data = {
+      app: 'clock-hours',
+      version: 3,
+      savedAt: new Date().toISOString(),
+      jobs: jobs,
+      work: work,
+      norm: weekNorm,
+      lastJob: lastJob
+    };
+    download('clock-hours-' + todayKey() + '.json', JSON.stringify(data, null, 2), 'application/json');
+  }
+
+  function exportCsv() {
+    const rows = [['Дата', 'Место работы', 'Часы', 'Ставка', 'Заработок']];
+    Object.keys(work).sort().forEach(function (key) {
+      work[key].forEach(function (e) {
+        const j = jobOf(e);
+        const rate = j && j.rate ? j.rate : '';
+        const m = j && j.rate ? Math.round(e.h * j.rate) : '';
+        rows.push([key, j ? j.name : '', fmtH(e.h), rate, m]);
+      });
+    });
+
+    const csv = '\uFEFF' + rows.map(function (r) {
+      return r.map(function (c) {
+        const s = String(c);
+        return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(';');
+    }).join('\r\n');
+
+    download('clock-hours-' + todayKey() + '.csv', csv, 'text/csv;charset=utf-8');
+  }
+
+  function handleImport(obj) {
+    if (!obj || typeof obj !== 'object' || !obj.work || typeof obj.work !== 'object') {
+      window.alert('В файле нет данных этого приложения.');
+      return;
+    }
+
+    const replace = window.confirm(
+      'Заменить все текущие записи?\n\nОК — заменить полностью.\nОтмена — добавить только новые даты.'
+    );
+
+    const incJobs = sanitizeJobs(obj.jobs);
+    const incWork = sanitizeWork(obj.work);
+    const incNorm = normValue(obj.norm);
+    let added = 0;
+
+    if (replace) {
+      jobs = incJobs;
+      work = incWork;
+      weekNorm = incNorm;
+      lastJob = obj.lastJob && jobById(obj.lastJob) ? obj.lastJob : (jobs[0] ? jobs[0].id : null);
+      saveLastJob();
+    } else {
+      for (const k in incWork) {
+        if (work[k]) continue;
+        work[k] = incWork[k];
+        added++;
+      }
+      incJobs.forEach(function (j) {
+        if (jobs.length >= MAX_JOBS) return;
+        if (jobById(j.id)) return;
+        jobs.push(j);
+      });
+    }
+
+    saveJobs();
+    saveWork();
+    saveNorm();
+    renderNorm();
+    setView('jobs');
+    updateTodayBtn();
+    window.alert(replace ? 'Данные заменены.' : 'Добавлено дат: ' + added + '.');
+  }
+
+  // ---------- календарь: открытие и закрытие ----------
+  function updateTodayBtn() {
+    const list = work[todayKey()] || [];
+    const total = dayTotal(list);
+    if (total) {
+      markToday.textContent = 'Сегодня ' + fmtH(total) + ' ч';
+      markToday.setAttribute('aria-label',
+        'Сегодня отмечено ' + fmtH(total) + ' ч. Открыть календарь');
+    } else {
+      markToday.textContent = '＋ Сегодня';
+      markToday.setAttribute('aria-label',
+        'Отметить сегодня ' + fmtH(lastHours || 8) + ' ч и открыть календарь');
+    }
+  }
+
+  function openCalendar(focusKey) {
+    const key = typeof focusKey === 'string' ? focusKey : null;
+
     if (!calReady) {
       const now = new Date();
       calYear = now.getFullYear();
       calMonth = now.getMonth();
       calReady = true;
     }
+    if (key) {
+      const y = Number(key.slice(0, 4));
+      const m = Number(key.slice(5, 7)) - 1;
+      if (y !== calYear || m !== calMonth) { calYear = y; calMonth = m; }
+    }
 
     calLastFocus = document.activeElement;
-    renderCalendar();
     calSheet.hidden = false;
-
-    const now = new Date();
-    openEditor(isoKey(now.getFullYear(), now.getMonth(), now.getDate()));
+    setView('cal');
+    openEditor(key || todayKey());
 
     if (!window.matchMedia('(pointer:fine)').matches) {
       requestAnimationFrame(function () { calClose.focus(); });
@@ -1836,13 +2786,11 @@
 
   function closeCalendar() {
     calSheet.hidden = true;
-    if (inJobsView) {
-      inJobsView = false;
-      calSection.classList.remove('view-jobs');
-      jobsBack.hidden = true;
-      calTitle.textContent = MONTHS[calMonth] + ' ' + calYear;
-    }
+    viewName = 'cal';
+    calSection.classList.remove('view-jobs', 'view-stats', 'editing');
+    jobsBack.hidden = true;
     closeEditor();
+    updateTodayBtn();
     if (calLastFocus && calLastFocus.focus) calLastFocus.focus();
   }
 
@@ -1854,8 +2802,13 @@
   });
 
   calJobsBtn.addEventListener('click', openJobs);
-  jobsBack.addEventListener('click', closeJobs);
-  jobsDone.addEventListener('click', closeJobs);
+  calStatsBtn.addEventListener('click', function () {
+    setView('stats');
+    requestAnimationFrame(function () { statsDone.focus(); });
+  });
+  jobsBack.addEventListener('click', closeView);
+  jobsDone.addEventListener('click', closeView);
+  statsDone.addEventListener('click', closeView);
   jobAdd.addEventListener('click', addJob);
 
   calPrev.addEventListener('click', function () {
@@ -1873,7 +2826,15 @@
   });
 
   calSave.addEventListener('click', saveEntry);
-  calDelete.addEventListener('click', deleteEntry);
+  calDelete.addEventListener('click', deleteDay);
+  calYesterday.addEventListener('click', copyYesterday);
+
+  calQuick.addEventListener('click', function (e) {
+    const btn = e.target.closest('.qbtn');
+    if (!btn || !btn.dataset.h) return;
+    calInput.value = btn.dataset.h;
+    saveEntry();
+  });
 
   calInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); saveEntry(); }
@@ -1882,7 +2843,7 @@
   function bump(delta) {
     const cur = readHours();
     const next = Math.min(24, Math.max(0, (cur === null ? 0 : cur) + delta));
-    calInput.value = String(Math.round(next * 100) / 100);
+    calInput.value = String(round2(next));
     calInput.focus();
   }
   document.getElementById('calMinus').addEventListener('click', function () { bump(-0.5); });
@@ -1890,10 +2851,48 @@
 
   calFromClock.addEventListener('click', function () {
     const h = diffMinutes() / 60;
-    calInput.value = String(Math.round(h * 100) / 100);
+    calInput.value = String(round2(h));
     calInput.focus();
   });
 
+  // ---------- норма, экспорт и импорт ----------
+  normInput.addEventListener('change', function () { applyNorm(normInput.value); });
+  normMinus.addEventListener('click', function () { applyNorm(weekNorm - 1); });
+  normPlus.addEventListener('click', function () { applyNorm(weekNorm + 1); });
+
+  exportJsonBtn.addEventListener('click', exportJson);
+  exportCsvBtn.addEventListener('click', exportCsv);
+  importBtn.addEventListener('click', function () { importFile.click(); });
+  importFile.addEventListener('change', function () {
+    const file = importFile.files && importFile.files[0];
+    importFile.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try { handleImport(JSON.parse(String(reader.result))); }
+      catch (err) { window.alert('Не удалось прочитать файл: это не JSON из этого приложения.'); }
+    };
+    reader.readAsText(file);
+  });
+
+  // ---------- быстрая отметка сегодня ----------
+  markToday.addEventListener('click', function () {
+    const key = todayKey();
+    const list = work[key] || [];
+
+    if (list.length) { openCalendar(key); return; }
+
+    const jid = lastJob && jobById(lastJob) ? lastJob : (jobs.length ? jobs[0].id : null);
+    const h = lastHours > 0 ? lastHours : 8;
+
+    work[key] = [{ h: h, job: jid }];
+    if (jid) { lastJob = jid; saveLastJob(); }
+    saveWork();
+    updateTodayBtn();
+    openCalendar(key);
+  });
+
+  // закрытие по фону
   calSheet.addEventListener('click', function (e) {
     if (e.target === calSheet) closeCalendar();
   });
@@ -1902,8 +2901,8 @@
   calSheet.addEventListener('keydown', function (e) {
     if (e.key !== 'Tab') return;
     const nodes = calSheet.querySelectorAll('button, input');
-    const list = Array.prototype.filter.call(nodes, function (el) {
-      return !el.hidden && el.offsetParent !== null;
+    const list = Array.prototype.filter.call(nodes, function (node) {
+      return !node.hidden && node.offsetParent !== null;
     });
     if (!list.length) return;
     const first = list[0], last = list[list.length - 1];
@@ -1918,8 +2917,8 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || calSheet.hidden) return;
-    if (inJobsView) {
-      closeJobs();
+    if (viewName !== 'cal') {
+      closeView();
     } else if (calEdit.classList.contains('show')) {
       closeEditor();
       calClose.focus();
@@ -1927,6 +2926,9 @@
       closeCalendar();
     }
   });
+
+  updateTodayBtn();
+  renderNorm();
 
   // ---------- установка приложения ----------
   const installBtn = document.getElementById('install');
